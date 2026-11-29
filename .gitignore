@@ -1,0 +1,18 @@
+# Mod build
+mod/build/
+mod/build-*/
+mod/out/
+*.geode
+
+# MCP server
+mcp-server/node_modules/
+mcp-server/dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Claude settings
+.claude/settings.local.json

@@ -1,0 +1,64 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"mac": "2.2091",
+		"android": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "prodr.gd-mcp",
+	"name": "GD MCP Bridge",
+	"version": "v1.0.0",
+	"developer": "PRODR",
+	"description": "Lets Claude (or any MCP client) build levels live in the editor through a local JSON-RPC bridge.",
+	"tags": ["editor", "utility", "developer"],
+	"links": {
+		"source": "https://github.com/PRODR350/GD-MCP"
+	},
+	"settings": {
+		"enabled": {
+			"type": "bool",
+			"name": "Enable bridge",
+			"description": "Starts the local HTTP bridge used by the GD MCP server.",
+			"default": true
+		},
+		"port": {
+			"type": "int",
+			"name": "Port",
+			"description": "TCP port of the bridge. Must match <cb>GD_MCP_PORT</c> on the MCP server side.",
+			"default": 47821,
+			"min": 1024,
+			"max": 65535,
+			"control": {
+				"slider": false,
+				"arrows": false
+			}
+		},
+		"bind-address": {
+			"type": "string",
+			"name": "Bind address",
+			"description": "<cy>127.0.0.1</c> = this computer only (recommended). Use <cr>0.0.0.0</c> only to reach the game from another device (Android/iOS), and set an auth token.",
+			"default": "127.0.0.1"
+		},
+		"auth-token": {
+			"type": "string",
+			"name": "Auth token",
+			"description": "Optional shared secret. When set, the MCP server must send it (env <cb>GD_MCP_TOKEN</c>).",
+			"default": ""
+		},
+		"show-notifications": {
+			"type": "bool",
+			"name": "Show notifications",
+			"description": "Show a small notification when the MCP server edits the level.",
+			"default": true
+		},
+		"request-timeout": {
+			"type": "int",
+			"name": "Request timeout (s)",
+			"description": "Maximum time a request may wait for the game's main thread.",
+			"default": 60,
+			"min": 5,
+			"max": 600
+		}
+	}
+}
