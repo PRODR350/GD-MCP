@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "geometry-dash": {
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"],
+      "env": {
+        "GD_MCP_PORT": "47821"
+      }
+    }
+  }
+}

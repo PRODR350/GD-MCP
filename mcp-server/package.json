@@ -1,0 +1,29 @@
+{
+  "name": "gd-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server that drives the Geometry Dash level editor through the GD MCP Bridge Geode mod.",
+  "type": "module",
+  "bin": {
+    "gd-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": ["dist"],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"dist/test/*.test.js\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  },
+  "license": "MIT"
+}
