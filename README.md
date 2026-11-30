@@ -36,6 +36,7 @@ Then: start Geometry Dash, open a level in the editor, and talk to Claude — *"
 ## Builds
 
 * **Mod** — [`.github/workflows/build-mod.yml`](.github/workflows/build-mod.yml) builds with `geode-sdk/build-geode-mod` for Windows, macOS, iOS, Android32 and Android64 on every push touching `mod/`, combines them into one `.geode` (artifact `gd-mcp-mod`), and publishes a GitHub release on `v*` tags.
+* **Geode updates** — [`.github/workflows/geode-update.yml`](.github/workflows/geode-update.yml) checks the [Geode API](https://api.geode-sdk.org/v1/loader/versions/latest) every 6 hours. On a new stable Geode (or GD) version it bumps `mod/mod.json` (geode, gd, mod version + changelog) on a `geode-update/vX` branch, builds every platform, then fast-forwards `main`, tags the next version and publishes the release. If the build fails it opens a `geode-update` issue and waits until that issue is closed before retrying. Manual run: Actions → *Follow Geode updates* → Run workflow (`force`, `dry_run`).
 * **MCP server** — [`.github/workflows/mcp-server.yml`](.github/workflows/mcp-server.yml) builds and runs the test suite on Node 22/24, Linux and Windows.
 
 Local server dev: `cd mcp-server && npm ci && npm run build && npm test`.

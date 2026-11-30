@@ -1,0 +1,153 @@
+name: Follow Geode updates
+
+# Every 6 hours: if Geode published a new stable release (or a new GD version), bump mod/mod.json on a branch,
+# build all platforms, then fast-forward main, tag the next mod version and publish the release.
+# A failed build opens an issue and pauses retries for that Geode version until the issue is closed.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild and release even if mod.json already targets the latest Geode
+        type: boolean
+        default: false
+      dry_run:
+        description: Bump and build only (no push to main, no tag, no release)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: geode-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check latest Geode
+    runs-on: ubuntu-latest
+    outputs:
+      update: ${{ steps.check.outputs.update }}
+      geode: ${{ steps.check.outputs.geode }}
+      gd: ${{ steps.check.outputs.gd }}
+      gd_text: ${{ steps.check.outputs.gd_text }}
+      version: ${{ steps.check.outputs.version }}
+      branch: ${{ steps.check.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force || 'false' }}
+        run: python3 .github/scripts/geode_update.py check --force "$FORCE"
+
+      - name: Summary
+        env:
+          GEODE: ${{ steps.check.outputs.geode }}
+          CURRENT: ${{ steps.check.outputs.current }}
+          REASON: ${{ steps.check.outputs.reason }}
+        run: |
+          echo "Latest Geode v$GEODE, mod.json v$CURRENT: $REASON" >> "$GITHUB_STEP_SUMMARY"
+
+  prepare:
+    name: Bump mod.json
+    needs: check
+    if: needs.check.outputs.update == 'true'
+    runs-on: ubuntu-latest
+    env:
+      GEODE: ${{ needs.check.outputs.geode }}
+      GD: ${{ needs.check.outputs.gd }}
+      VERSION: ${{ needs.check.outputs.version }}
+      BRANCH: ${{ needs.check.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply and push branch
+        run: |
+          python3 .github/scripts/geode_update.py apply --geode "$GEODE" --gd "$GD" --version "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -am "Build for Geode v$GEODE ($VERSION)"
+          git push --force origin "$BRANCH"
+
+  build:
+    name: Build
+    needs: [check, prepare]
+    uses: ./.github/workflows/build-mod.yml
+    with:
+      ref: ${{ needs.check.outputs.branch }}
+
+  release:
+    name: Merge, tag and release
+    needs: [check, build]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GEODE: ${{ needs.check.outputs.geode }}
+      GD_TEXT: ${{ needs.check.outputs.gd_text }}
+      VERSION: ${{ needs.check.outputs.version }}
+      BRANCH: ${{ needs.check.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fast-forward main and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$BRANCH"
+          git merge --ff-only "origin/$BRANCH" || git merge --no-edit "origin/$BRANCH"
+          git tag -a "$VERSION" -m "Build for Geode v$GEODE"
+          git push origin main "$VERSION"
+          git push origin --delete "$BRANCH"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: gd-mcp-mod
+          path: dist
+
+      - name: Publish release
+        run: |
+          gh release create "$VERSION" dist/*.geode \
+            --title "$VERSION (Geode v$GEODE)" \
+            --notes "Automatic rebuild for Geode v$GEODE (GD $GD_TEXT). Install with ./scripts/install-mod.ps1"
+
+  dry-run-cleanup:
+    name: Remove dry-run branch
+    needs: [check, build]
+    if: ${{ always() && inputs.dry_run && needs.check.outputs.update == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          BRANCH: ${{ needs.check.outputs.branch }}
+        run: git push origin --delete "$BRANCH" || true
+
+  report-failure:
+    name: Report failed build
+    needs: [check, prepare, build]
+    if: ${{ failure() && needs.check.outputs.update == 'true' && !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GEODE: ${{ needs.check.outputs.geode }}
+      GD_TEXT: ${{ needs.check.outputs.gd_text }}
+      BRANCH: ${{ needs.check.outputs.branch }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open issue
+        run: |
+          gh label create geode-update --repo "$GITHUB_REPOSITORY" --color B60205 --description "Automatic Geode update" --force
+          body=$(printf 'The mod does not build against Geode v%s (GD %s).\n\nRun: %s\nBranch with the bump: %s\n\nFix the code (on that branch or on main), then close this issue: the next scheduled run retries.' "$GEODE" "$GD_TEXT" "$RUN_URL" "$BRANCH")
+          gh issue create --repo "$GITHUB_REPOSITORY" --label geode-update --title "Geode v$GEODE: automatic build failed" --body "$body"
