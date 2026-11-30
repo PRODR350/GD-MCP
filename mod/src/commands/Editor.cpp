@@ -17,7 +17,7 @@ namespace {
         float scale = objLayer->getScale();
         auto pos = objLayer->getPosition();
         float cx = x.value_or((win.width / 2.f - pos.x) / scale);
-        float cy = y.value_or((win.height / 2.f - pos.y) / scale);
+        float cy = y ? toInternal(CCPoint(0, *y)).y : (win.height / 2.f - pos.y) / scale;
         if (zoom) {
             ui->updateZoom(std::clamp(*zoom, 0.1f, 4.f));
             scale = objLayer->getScale();
@@ -71,11 +71,11 @@ static CommandRegistrar s_cameraGet(
         auto pos = objLayer->getPosition();
         return json{
             {"x", (win.width / 2.f - pos.x) / scale},
-            {"y", (win.height / 2.f - pos.y) / scale},
+            {"y", (win.height / 2.f - pos.y) / scale - kGroundOffset},
             {"zoom", scale},
             {"view", {
-                {"x1", -pos.x / scale}, {"y1", -pos.y / scale},
-                {"x2", (win.width - pos.x) / scale}, {"y2", (win.height - pos.y) / scale},
+                {"x1", -pos.x / scale}, {"y1", -pos.y / scale - kGroundOffset},
+                {"x2", (win.width - pos.x) / scale}, {"y2", (win.height - pos.y) / scale - kGroundOffset},
             }},
         };
     }
@@ -256,9 +256,20 @@ static CommandRegistrar s_screenshot(
                 restore();
                 return responder.fail("could not create a render texture");
             }
+            // CCRenderTexture maps window pixels 1:1 onto the texture from its bottom-left corner, so a texture
+            // smaller than the window only gets that corner: scale the scene around the origin to fit it whole.
+            auto winPx = director->getWinSizeInPixels();
+            auto oldAnchor = scene->getAnchorPoint();
+            float oldScaleX = scene->getScaleX(), oldScaleY = scene->getScaleY();
+            scene->setAnchorPoint(CCPointZero);
+            scene->setScaleX(oldScaleX * texW * csf / winPx.width);
+            scene->setScaleY(oldScaleY * texH * csf / winPx.height);
             rt->begin();
             scene->visit();
             rt->end();
+            scene->setScaleX(oldScaleX);
+            scene->setScaleY(oldScaleY);
+            scene->setAnchorPoint(oldAnchor);
             auto image = rt->newCCImage(true);
             restore();
             if (!image || !image->getData()) {

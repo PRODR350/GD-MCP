@@ -140,7 +140,7 @@ namespace gdmcp::editor {
             if (byLayer && obj->m_editorLayer != editorLayer && obj->m_editorLayer2 != editorLayer) continue;
             if (triggers != -1 && obj->isTrigger() != (triggers == 1)) continue;
             if (byRect) {
-                auto p = obj->getRealPosition();
+                auto p = toLevel(obj->getRealPosition());
                 if (p.x < x1 || p.x > x2 || p.y < y1 || p.y > y2) continue;
             }
             out.push_back(obj);
@@ -155,7 +155,7 @@ namespace gdmcp::editor {
     json describe(GameObject* obj, LevelEditorLayer* layer, bool withProps) {
         auto raw = saveString(obj, layer);
         auto props = objstr::parse(raw);
-        auto pos = obj->getRealPosition();
+        auto pos = toLevel(obj->getRealPosition());
         double uniform = objstr::getNumber(props, "32", 1.0);
         auto groups = objstr::parseGroups(objstr::get(props, "57").value_or(""));
 

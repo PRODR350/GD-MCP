@@ -21,8 +21,8 @@ namespace {
         auto win = CCDirector::sharedDirector()->getWinSize();
         float scale = objLayer->getScale();
         auto pos = objLayer->getPosition();
-        CCPoint bottomLeft((0 - pos.x) / scale, (0 - pos.y) / scale);
-        CCPoint topRight((win.width - pos.x) / scale, (win.height - pos.y) / scale);
+        auto bottomLeft = toLevel(CCPoint((0 - pos.x) / scale, (0 - pos.y) / scale));
+        auto topRight = toLevel(CCPoint((win.width - pos.x) / scale, (win.height - pos.y) / scale));
         return json{
             {"x", (bottomLeft.x + topRight.x) / 2.f},
             {"y", (bottomLeft.y + topRight.y) / 2.f},
@@ -223,7 +223,7 @@ static CommandRegistrar s_info(
         auto objects = allObjects(layer);
         float minX = INFINITY, minY = INFINITY, maxX = -INFINITY, maxY = -INFINITY;
         for (auto obj : objects) {
-            auto pos = obj->getRealPosition();
+            auto pos = toLevel(obj->getRealPosition());
             minX = std::min(minX, pos.x); maxX = std::max(maxX, pos.x);
             minY = std::min(minY, pos.y); maxY = std::max(maxY, pos.y);
         }

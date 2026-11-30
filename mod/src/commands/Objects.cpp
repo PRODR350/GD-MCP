@@ -84,7 +84,7 @@ namespace {
                 if (mode != "center") throw CommandError("pivot must be {x,y}, \"center\" or \"each\"");
             }
             else {
-                return CCPoint(p.value("x", 0.f), p.value("y", 0.f));
+                return toInternal(CCPoint(p.value("x", 0.f), p.value("y", 0.f)));
             }
         }
         // Bounding-box center of the object positions.
@@ -220,7 +220,7 @@ static CommandRegistrar s_move(
                 auto obj = it->second;
                 CCPoint offset;
                 if (m.contains("x") || m.contains("y")) {
-                    auto pos = obj->getRealPosition();
+                    auto pos = toLevel(obj->getRealPosition());
                     offset = CCPoint(m.value("x", pos.x) - pos.x, m.value("y", pos.y) - pos.y);
                 }
                 else {
@@ -262,7 +262,7 @@ static CommandRegistrar s_rotate(
             layer->m_editorUI->rotateObjects(toArray(objects), angle, pivot, lock);
         }
         refreshUI(layer);
-        return json{{"rotated", objects.size()}, {"pivot", each ? json("each") : pointJson(pivot)}};
+        return json{{"rotated", objects.size()}, {"pivot", each ? json("each") : pointJson(toLevel(pivot))}};
     }
 );
 
@@ -346,7 +346,7 @@ static CommandRegistrar s_stats(
                     if ((*obj->m_groups)[i] > 0) groups.insert((*obj->m_groups)[i]);
                 }
             }
-            auto pos = obj->getRealPosition();
+            auto pos = toLevel(obj->getRealPosition());
             minX = std::min(minX, pos.x); maxX = std::max(maxX, pos.x);
             minY = std::min(minY, pos.y); maxY = std::max(maxY, pos.y);
         }

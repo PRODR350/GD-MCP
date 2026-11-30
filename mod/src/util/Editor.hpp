@@ -50,4 +50,10 @@ namespace gdmcp::editor {
     }
 
     json pointJson(cocos2d::CCPoint const& p);
+
+    // The editor keeps positions 90 units higher than level strings (internal ground top = 90).
+    // The bridge only exposes level-string coordinates, where the ground top is y = 0.
+    inline constexpr float kGroundOffset = 90.f;
+    inline cocos2d::CCPoint toLevel(cocos2d::CCPoint const& p) { return {p.x, p.y - kGroundOffset}; }
+    inline cocos2d::CCPoint toInternal(cocos2d::CCPoint const& p) { return {p.x, p.y + kGroundOffset}; }
 }
