@@ -38,6 +38,11 @@ class FakeBridge implements Transport {
                 const uids = objs.map(() => this.nextUid++);
                 return { created: objs.length, uids } as T;
             }
+            case "camera.get":
+                // A 512x320-point editor window zoomed out to 0.1 (what the real bridge reports).
+                return { x: 15624, y: 42, zoom: 0.1, view: { x1: 13064, y1: -1558, x2: 18184, y2: 1642 } } as T;
+            case "editor.screenshot":
+                return { width: 1, height: 1, data: Buffer.alloc(4).toString("base64"), view: { zoom: params.zoom } } as T;
             default:
                 return {} as T;
         }
@@ -94,6 +99,40 @@ test("gd_add_objects resolves $symbols and keeps them across calls", async () =>
     await call("gd_add_objects", { objects: [{ id: 1, x: 45, y: 15, groups: ["$door"] }] });
     assert.equal(bridge.calls.filter((c) => c.method === "ids.free").length, freeCalls, "known symbol needs no new id");
     assert.equal(Number(propsGet(bridge.placed[2]!, "57")), door);
+});
+
+test("gd_screenshot rect: the camera frames exactly that world rectangle", async () => {
+    const { bridge, call } = await setup();
+    const shotParams = () => bridge.calls.filter((c) => c.method === "editor.screenshot").at(-1)!.params;
+    const close = (a: unknown, b: number) => assert.ok(Math.abs((a as number) - b) < 1e-6, `${a} != ${b}`);
+
+    // 600x300 on a 512x320 screen: the width limits the zoom, so exactly x 4000..4600 is visible.
+    const r = await call("gd_screenshot", { rect: { x1: 4000, y1: 0, x2: 4600, y2: 300 } });
+    let p = shotParams();
+    assert.equal(p.x, 4300);
+    assert.equal(p.y, 150);
+    close(p.zoom, 512 / 600);
+    close(512 / (p.zoom as number), 600);
+    assert.deepEqual(r.camera, { x: 4300, y: 150, zoom: p.zoom });
+
+    // {x,y,w,h} form (bottom-left origin) with a tall rect: the height limits the zoom; margin pads both sides.
+    await call("gd_screenshot", { rect: { x: 100, y: 0, w: 90, h: 600 }, margin: 20 });
+    p = shotParams();
+    assert.equal(p.x, 145);
+    assert.equal(p.y, 300);
+    close(p.zoom, 320 / 640);
+
+    // Corners in any order, explicit zoom overrides the computed one, tiny rects clamp to the editor's max zoom.
+    await call("gd_screenshot", { rect: { x1: 4600, y1: 300, x2: 4000, y2: 0 }, zoom: 2 });
+    p = shotParams();
+    assert.deepEqual([p.x, p.y, p.zoom], [4300, 150, 2]);
+    await call("gd_screenshot", { rect: { x: 0, y: 0, w: 10, h: 10 } });
+    assert.equal(shotParams().zoom, 4);
+
+    // No rect, no fit: the current camera is kept.
+    await call("gd_screenshot", {});
+    p = shotParams();
+    assert.deepEqual([p.x, p.y, p.zoom], [undefined, undefined, undefined]);
 });
 
 test("gd_draw: a plain filled rect is exactly one scaled, rotated object", async () => {

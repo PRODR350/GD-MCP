@@ -579,8 +579,9 @@ export function registerCoreTools(server: McpServer, ctx: Ctx): void {
         {
             title: "Screenshot of the editor",
             description:
-                "Renders the editor view and returns a PNG so you can SEE the result and iterate on the visuals. Optional temporary " +
-                "camera (x, y, zoom) or fit=true with a filter to frame specific objects; hideUI (default true), hideGrid.",
+                "Renders the editor view and returns a PNG so you can SEE the result and iterate on the visuals. Framing (temporary " +
+                "camera): rect alone frames exactly that world rectangle (plus margin, default 0); fit=true frames the objects matching " +
+                "the filter (margin default 60); explicit x/y/zoom override the computed framing. hideUI (default true), hideGrid.",
             inputSchema: {
                 width: z.number().int().min(64).max(4096).optional().describe("pixels (default 1280)"),
                 x: z.number().optional(),
@@ -595,8 +596,12 @@ export function registerCoreTools(server: McpServer, ctx: Ctx): void {
             annotations: RO,
         },
         async (args) => {
-            let cam: { x?: number; y?: number; zoom?: number } = { x: args.x, y: args.y, zoom: args.zoom };
+            let cam: { x?: number; y?: number; zoom?: number } = {};
             if (args.fit) cam = await fitCamera(ctx, filterParams(ctx, args), args.margin ?? 60);
+            else if (args.rect) cam = frameRect(normalizeRect(args.rect), await screenSize(ctx), args.margin ?? 0);
+            if (args.x !== undefined) cam.x = args.x;
+            if (args.y !== undefined) cam.y = args.y;
+            if (args.zoom !== undefined) cam.zoom = args.zoom;
             const shot = await call<{ width: number; height: number; data: string; view: unknown }>("editor.screenshot", {
                 width: args.width ?? 1280,
                 hideUI: args.hideUI ?? true,
@@ -696,15 +701,30 @@ export function registerCoreTools(server: McpServer, ctx: Ctx): void {
     );
 }
 
+export type WorldRect = { x1: number; y1: number; x2: number; y2: number };
+
+/** Either rect form of the filter schema ({x,y,w,h} with x,y = bottom-left, or two corners) as ordered corners. */
+export function normalizeRect(r: WorldRect | { x: number; y: number; w: number; h: number }): WorldRect {
+    const [ax, ay, bx, by] = "w" in r ? [r.x, r.y, r.x + r.w, r.y + r.h] : [r.x1, r.y1, r.x2, r.y2];
+    return { x1: Math.min(ax, bx), y1: Math.min(ay, by), x2: Math.max(ax, bx), y2: Math.max(ay, by) };
+}
+
+/** Editor window size in screen points (the visible world size at zoom 1). */
+export async function screenSize(ctx: Ctx): Promise<{ width: number; height: number }> {
+    const cam = await ctx.bridge.call<{ zoom: number; view: WorldRect }>("camera.get");
+    return { width: (cam.view.x2 - cam.view.x1) * cam.zoom, height: (cam.view.y2 - cam.view.y1) * cam.zoom };
+}
+
+/** Camera center/zoom that shows the whole rect (plus margin) on the screen; zoom is clamped to the editor's 0.1-4. */
+export function frameRect(r: WorldRect, screen: { width: number; height: number }, margin: number): { x: number; y: number; zoom: number } {
+    const w = Math.max(1, r.x2 - r.x1 + 2 * margin), h = Math.max(1, r.y2 - r.y1 + 2 * margin);
+    const zoom = Math.min(4, Math.max(0.1, Math.min(screen.width / w, screen.height / h)));
+    return { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2, zoom };
+}
+
 /** Camera center/zoom that frames the bounds of the filtered objects. */
 export async function fitCamera(ctx: Ctx, filter: Record<string, unknown>, margin: number): Promise<{ x: number; y: number; zoom: number }> {
-    const stats = await ctx.bridge.call<{ count: number; bounds?: { x1: number; y1: number; x2: number; y2: number } | null }>("objects.stats", filter);
+    const stats = await ctx.bridge.call<{ count: number; bounds?: WorldRect | null }>("objects.stats", filter);
     if (!stats.count || !stats.bounds) throw new Error("no objects match the filter");
-    const cam = await ctx.bridge.call<{ zoom: number; view: { x1: number; y1: number; x2: number; y2: number } }>("camera.get");
-    const viewW = (cam.view.x2 - cam.view.x1) * cam.zoom;
-    const viewH = (cam.view.y2 - cam.view.y1) * cam.zoom;
-    const b = stats.bounds;
-    const w = Math.max(1, b.x2 - b.x1 + 2 * margin), h = Math.max(1, b.y2 - b.y1 + 2 * margin);
-    const zoom = Math.min(4, Math.max(0.1, Math.min(viewW / w, viewH / h)));
-    return { x: (b.x1 + b.x2) / 2, y: (b.y1 + b.y2) / 2, zoom };
+    return frameRect(stats.bounds, await screenSize(ctx), margin);
 }
