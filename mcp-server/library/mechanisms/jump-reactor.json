@@ -1,0 +1,276 @@
+{
+  "source": "builtin",
+  "name": "jump-reactor",
+  "title": "Jump reactor (events + instant collision + particles)",
+  "description": "Event triggers listen to the player: every jump counts @jumps (persistent across attempts) and bursts particles at a marker; every landing runs an Instant Collision against the glowing pad: landing on it spawns $onpad (@padhits + flash), elsewhere $offpad (@misses). Anchor = pad left edge, ground top.",
+  "category": "micro-interaction",
+  "tags": [
+    "event",
+    "instant-collision",
+    "particles",
+    "persistent-item",
+    "jump",
+    "landing"
+  ],
+  "params": {
+    "padW": {
+      "default": 5,
+      "min": 1,
+      "max": 20
+    },
+    "startDx": {
+      "default": -120
+    }
+  },
+  "ports": {
+    "jump": {
+      "symbol": "$onjump"
+    },
+    "land": {
+      "symbol": "$onland"
+    },
+    "onpad": {
+      "symbol": "$onpad"
+    },
+    "jumps": {
+      "symbol": "@jumps"
+    }
+  },
+  "objects": [
+    {
+      "id": 1816,
+      "x": "=15 + i * 30",
+      "y": 15,
+      "fields": {
+        "block_id": "&pad"
+      },
+      "repeat": {
+        "var": "i",
+        "count": "padW"
+      }
+    },
+    {
+      "id": 1,
+      "x": "=15 + i * 30",
+      "y": 3,
+      "scaleY": 0.2,
+      "noTouch": true,
+      "groups": [
+        "$padvis"
+      ],
+      "color1": "%cyanglow",
+      "repeat": {
+        "var": "i",
+        "count": "padW"
+      }
+    },
+    {
+      "id": 2065,
+      "x": "=padW * 15",
+      "y": 150,
+      "groups": [
+        "$sparks"
+      ],
+      "fields": {
+        "quick_start": 1
+      },
+      "hidden": true
+    },
+    {
+      "id": 1887,
+      "x": "=padW * 15",
+      "y": 120,
+      "groups": [
+        "$emit"
+      ],
+      "noTouch": true,
+      "color1": "%glow"
+    },
+    {
+      "id": 3641,
+      "x": "=startDx",
+      "y": 15,
+      "fields": {
+        "item_id": "@jumps",
+        "persistent": 1
+      }
+    },
+    {
+      "id": 3604,
+      "x": "=startDx",
+      "y": 45,
+      "fields": {
+        "events": [
+          12
+        ],
+        "group_id": "$onjump"
+      }
+    },
+    {
+      "id": 3604,
+      "x": "=startDx",
+      "y": 75,
+      "fields": {
+        "events": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "group_id": "$onland"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1817,
+      "x": 0,
+      "y": 210,
+      "groups": [
+        "$onjump"
+      ],
+      "fields": {
+        "item_id": "@jumps",
+        "count": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 3608,
+      "x": 30,
+      "y": 210,
+      "groups": [
+        "$onjump"
+      ],
+      "fields": {
+        "particle_group": "$sparks",
+        "position_group": "$emit",
+        "particle_scale": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 3609,
+      "x": 0,
+      "y": 240,
+      "groups": [
+        "$onland"
+      ],
+      "fields": {
+        "block_b_id": "&pad",
+        "p1": 1,
+        "true_id": "$onpad",
+        "false_id": "$offpad"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1817,
+      "x": 0,
+      "y": 270,
+      "groups": [
+        "$onpad"
+      ],
+      "fields": {
+        "item_id": "@padhits",
+        "count": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": 30,
+      "y": 270,
+      "groups": [
+        "$onpad"
+      ],
+      "fields": {
+        "target_id": "$padvis",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": 0.05,
+        "fade_out": 0.35
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1817,
+      "x": 60,
+      "y": 270,
+      "groups": [
+        "$offpad"
+      ],
+      "fields": {
+        "item_id": "@misses",
+        "count": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": 45,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0.1,
+        "tap": "jump"
+      },
+      {
+        "at": 1,
+        "tap": "jump"
+      },
+      {
+        "at": 1.1,
+        "hold": "right",
+        "for": 1.2
+      }
+    ],
+    "duration": 2.6,
+    "items": [
+      "@jumps",
+      "@padhits",
+      "@misses"
+    ],
+    "expect": {
+      "alive": true,
+      "itemsAtLeast": {
+        "@jumps": 2,
+        "@padhits": 2
+      }
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "item @jump_reactor2.jumps>=2",
+          "ok": true,
+          "got": 2
+        },
+        {
+          "check": "item @jump_reactor2.padhits>=2",
+          "ok": true,
+          "got": 2
+        }
+      ]
+    }
+  }
+}

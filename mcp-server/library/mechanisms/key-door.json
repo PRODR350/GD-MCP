@@ -1,0 +1,254 @@
+{
+  "name": "key-door",
+  "title": "Key + locked door",
+  "description": "A collectible key adds 1 to @key. A touch-triggered Item Compare at the door opens it only when @key == @opened + 1, so it fires once (the open sequence sets @opened). Opening: door slides up, flashes and shakes the camera. Anchor = door bottom at ground top (y 0).",
+  "category": "gate",
+  "tags": [
+    "key",
+    "door",
+    "item",
+    "compare",
+    "one-shot"
+  ],
+  "params": {
+    "height": {
+      "default": 4,
+      "min": 1,
+      "max": 12,
+      "desc": "door height in blocks"
+    },
+    "keyDx": {
+      "default": -240,
+      "desc": "key x relative to the door"
+    },
+    "keyDy": {
+      "default": 15,
+      "desc": "key y relative to the anchor (15 = on the ground)"
+    },
+    "duration": {
+      "default": 0.8,
+      "min": 0.05,
+      "max": 5,
+      "desc": "opening time (s)"
+    },
+    "senseDx": {
+      "default": -45,
+      "desc": "x of the door sensor (touch Item Compare) relative to the door"
+    }
+  },
+  "let": {
+    "h": "height * 30"
+  },
+  "ports": {
+    "open": {
+      "symbol": "$open",
+      "desc": "spawn group run when the door opens (add your own triggers to it with bind)"
+    },
+    "door": {
+      "symbol": "$door",
+      "desc": "group of the door blocks"
+    },
+    "key": {
+      "symbol": "@key",
+      "desc": "item counting collected keys"
+    }
+  },
+  "objects": [
+    {
+      "id": 1,
+      "x": 15,
+      "y": "=15 + i * 30",
+      "groups": [
+        "$door"
+      ],
+      "color1": "%door",
+      "repeat": {
+        "var": "i",
+        "count": "height"
+      }
+    },
+    {
+      "id": 1275,
+      "x": "=keyDx",
+      "y": "=keyDy",
+      "fields": {
+        "item_id": "@key",
+        "pickup_item": 1
+      }
+    },
+    {
+      "id": 1615,
+      "x": 15,
+      "y": "=h + 30",
+      "fields": {
+        "item_id": "@key"
+      },
+      "scale": 0.6
+    },
+    {
+      "id": 3620,
+      "x": "=senseDx",
+      "y": 15,
+      "touchTriggered": true,
+      "multiTriggered": true,
+      "fields": {
+        "item_id_1": "@key",
+        "item_id_2": "@opened",
+        "typ_1": 1,
+        "typ_2": 1,
+        "mod_2": 1,
+        "op_2": 1,
+        "compare_op": 0,
+        "true_id": "$open"
+      }
+    },
+    {
+      "id": 901,
+      "x": -15,
+      "y": "=h + 75",
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "target_group": "$door",
+        "move_y": "=h + 30",
+        "duration": "=duration",
+        "easing": 2,
+        "easing_rate": 2
+      }
+    },
+    {
+      "id": 1006,
+      "x": 15,
+      "y": "=h + 75",
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "target_id": "$door",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": 0.05,
+        "fade_out": "=duration"
+      }
+    },
+    {
+      "id": 1520,
+      "x": 45,
+      "y": "=h + 75",
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "strength": 2,
+        "interval": 0.03,
+        "duration": 0.4
+      }
+    },
+    {
+      "id": 1817,
+      "x": 75,
+      "y": "=h + 75",
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "item_id": "@opened",
+        "count": 1,
+        "modifier": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -360,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 3.5
+      }
+    ],
+    "duration": 3.5,
+    "items": [
+      "@key",
+      "@opened"
+    ],
+    "track": [
+      "$door"
+    ],
+    "expect": {
+      "alive": true,
+      "reachX": 120,
+      "items": {
+        "@key": 1,
+        "@opened": 1
+      },
+      "moved": [
+        {
+          "group": "$door",
+          "dy": 150
+        }
+      ]
+    }
+  },
+  "notes": [
+    "A collectible key (1275) needs pickup_item (381) or toggle_trigger (382): group_id alone does nothing.",
+    "Item Compare side 2 = @opened + 1 (mod_2 1, op_2 '+') makes the door a one-shot without a Stop/Toggle."
+  ],
+  "source": "builtin",
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=8220",
+          "ok": true,
+          "got": 8727.78
+        },
+        {
+          "check": "item @key_door1.key==1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "item @key_door1.opened==1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "moved group $key_door1.door {\"dy\":150}",
+          "ok": true,
+          "got": {
+            "dx": 0,
+            "dy": 150,
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

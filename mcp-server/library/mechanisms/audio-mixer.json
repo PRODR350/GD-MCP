@@ -1,0 +1,135 @@
+{
+  "source": "builtin",
+  "name": "audio-mixer",
+  "title": "Music drop + spatial SFX",
+  "description": "A Song trigger starts a library track on song channel 'channel' with a fade-in; at the drop line an Edit Song speeds it up and raises the volume; a touch pad plays a looping SFX (unique id) that an Edit SFX later stops; the outro fades the song out. song/sfx must be downloaded library ids. Anchor = drop line, ground top.",
+  "category": "audio",
+  "tags": [
+    "song",
+    "sfx",
+    "edit-song",
+    "edit-sfx",
+    "music",
+    "drop"
+  ],
+  "params": {
+    "song": {
+      "default": 10000048
+    },
+    "sfx": {
+      "default": 1024
+    },
+    "channel": {
+      "default": 1,
+      "min": 0,
+      "max": 4
+    },
+    "startDx": {
+      "default": -300
+    },
+    "outroDx": {
+      "default": 600
+    }
+  },
+  "objects": [
+    {
+      "id": 1934,
+      "x": "=startDx",
+      "y": 15,
+      "fields": {
+        "song": "=song",
+        "song_channel": "=channel",
+        "volume": 0.6,
+        "fade_in": 800,
+        "loop": 1
+      }
+    },
+    {
+      "id": 3605,
+      "x": 0,
+      "y": 15,
+      "fields": {
+        "10": 0.5,
+        "song_channel": "=channel",
+        "change_volume": 1,
+        "volume": 1,
+        "change_speed": 1,
+        "speed": 0.15
+      }
+    },
+    {
+      "id": 3602,
+      "x": 150,
+      "y": 15,
+      "touchTriggered": true,
+      "fields": {
+        "sfx_id": "=sfx",
+        "unique_id": 7,
+        "is_unique": 1,
+        "loop": 1,
+        "volume": 0.8,
+        "pitch": 0
+      }
+    },
+    {
+      "id": 3603,
+      "x": "=outroDx - 150",
+      "y": 15,
+      "fields": {
+        "unique_id": 7,
+        "stop": 1
+      }
+    },
+    {
+      "id": 3605,
+      "x": "=outroDx",
+      "y": 15,
+      "fields": {
+        "10": 1.5,
+        "song_channel": "=channel",
+        "change_volume": 1,
+        "volume": 0
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -330,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 3.5
+      }
+    ],
+    "duration": 3.5,
+    "expect": {
+      "alive": true,
+      "reachX": 600
+    }
+  },
+  "notes": [
+    "Song (392) and SFX (392) ids refer to the music/SFX library; files must already be downloaded (look for <id>.ogg and s<id>.ogg in %LOCALAPPDATA%/GeometryDash)."
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=36600",
+          "ok": true,
+          "got": 36730.53
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "source": "builtin",
+  "name": "beast-ambush",
+  "title": "Beast ambush (animate)",
+  "description": "A sensor wakes a hidden Large Beast: it rises out of the ground, plays its bite animation (Animate trigger), shakes the camera, then sinks back after 'stay' seconds. The beast is a hazard: time the pass. Anchor = beast x, ground top.",
+  "category": "hazard",
+  "tags": [
+    "animate",
+    "monster",
+    "ambush",
+    "shake",
+    "hazard"
+  ],
+  "params": {
+    "senseDx": {
+      "default": -150
+    },
+    "rise": {
+      "default": 120
+    },
+    "stay": {
+      "default": 1.2
+    },
+    "anim": {
+      "default": 0,
+      "desc": "animation id (918: 0 bite, 1 attack, 3 idle)"
+    }
+  },
+  "ports": {
+    "beast": {
+      "symbol": "$beast"
+    },
+    "wake": {
+      "symbol": "$wake"
+    }
+  },
+  "objects": [
+    {
+      "id": 918,
+      "x": 0,
+      "y": "=-rise + 30",
+      "groups": [
+        "$beast"
+      ],
+      "zLayer": "B1"
+    },
+    {
+      "id": 1268,
+      "x": "=senseDx",
+      "y": 15,
+      "touchTriggered": true,
+      "fields": {
+        "target_group": "$wake"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 901,
+      "x": 0,
+      "y": 210,
+      "groups": [
+        "$wake"
+      ],
+      "fields": {
+        "target_group": "$beast",
+        "move_y": "=rise",
+        "duration": 0.3,
+        "easing": 2
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1585,
+      "x": 30,
+      "y": 210,
+      "groups": [
+        "$wake"
+      ],
+      "fields": {
+        "target_group": "$beast",
+        "animation_id": "=anim"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1520,
+      "x": 60,
+      "y": 210,
+      "groups": [
+        "$wake"
+      ],
+      "fields": {
+        "strength": 2,
+        "interval": 0.03,
+        "duration": 0.5
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1268,
+      "x": 90,
+      "y": 210,
+      "groups": [
+        "$wake"
+      ],
+      "fields": {
+        "target_group": "$sink",
+        "delay": "=stay"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 901,
+      "x": 0,
+      "y": 240,
+      "groups": [
+        "$sink"
+      ],
+      "fields": {
+        "target_group": "$beast",
+        "move_y": "=-rise",
+        "duration": 0.6,
+        "easing": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -270,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 0.7
+      }
+    ],
+    "duration": 2.5,
+    "track": [
+      "$beast"
+    ],
+    "expect": {
+      "alive": true,
+      "moved": [
+        {
+          "group": "$beast",
+          "spanY": 100
+        }
+      ]
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "moved group $beast_ambush2.beast {\"spanY\":100}",
+          "ok": true,
+          "got": {
+            "dx": 0,
+            "dy": 0,
+            "span": {
+              "x": 0,
+              "y": 120
+            },
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

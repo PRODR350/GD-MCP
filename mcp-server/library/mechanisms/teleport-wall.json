@@ -1,0 +1,143 @@
+{
+  "name": "teleport-wall",
+  "title": "Teleport through a wall",
+  "description": "A tall wall blocks the way; a touch Teleport trigger in front of it sends the player to the $dest marker behind it (keeps no offset, instant camera off for a smooth pan). A Spawn Particle burst marks the exit. Anchor = wall bottom, ground top.",
+  "category": "movement",
+  "tags": [
+    "teleport",
+    "portal",
+    "wall",
+    "particles"
+  ],
+  "params": {
+    "wallH": {
+      "default": 6,
+      "min": 1,
+      "max": 20
+    },
+    "exitDx": {
+      "default": 150,
+      "desc": "exit x relative to the wall"
+    },
+    "exitY": {
+      "default": 15
+    }
+  },
+  "ports": {
+    "dest": {
+      "symbol": "$dest"
+    },
+    "teleported": {
+      "symbol": "$tp",
+      "desc": "spawned on teleport"
+    }
+  },
+  "objects": [
+    {
+      "id": 1,
+      "x": 15,
+      "y": "=15 + i * 30",
+      "color1": "%rim",
+      "repeat": {
+        "var": "i",
+        "count": "wallH"
+      }
+    },
+    {
+      "id": 1888,
+      "x": "=exitDx",
+      "y": "=exitY",
+      "groups": [
+        "$dest"
+      ],
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 1888,
+      "x": -30,
+      "y": 15,
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 3022,
+      "x": -30,
+      "y": 15,
+      "touchTriggered": true,
+      "fields": {
+        "target_group_id": "$dest"
+      }
+    },
+    {
+      "id": 1268,
+      "x": -30,
+      "y": 45,
+      "touchTriggered": true,
+      "fields": {
+        "target_group": "$tp"
+      }
+    },
+    {
+      "id": 1817,
+      "x": "=exitDx",
+      "y": 120,
+      "spawnTriggered": true,
+      "groups": [
+        "$tp"
+      ],
+      "fields": {
+        "item_id": "@tpcount",
+        "count": 1,
+        "modifier": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -150,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 1.5
+      }
+    ],
+    "duration": 1.5,
+    "items": [
+      "@tpcount"
+    ],
+    "expect": {
+      "alive": true,
+      "reachX": 200,
+      "items": {
+        "@tpcount": 1
+      }
+    }
+  },
+  "source": "builtin",
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=13200",
+          "ok": true,
+          "got": 13497.69
+        },
+        {
+          "check": "item @teleport_wall1.tpcount==1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    }
+  }
+}

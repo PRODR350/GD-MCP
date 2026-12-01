@@ -1,0 +1,255 @@
+{
+  "name": "coin-gate",
+  "title": "Collect N coins to open a gate (+ score)",
+  "description": "Small coins add to @coins. A Count trigger listens for @coins == coins and spawns $open (gate up, score = coins x 100 via Item Edit). An Instant Count at the gate gives a bonus when every coin was taken. Counter labels show the coins and the score. Anchor = first coin column, ground top.",
+  "category": "gate",
+  "tags": [
+    "coins",
+    "count",
+    "instant-count",
+    "item-edit",
+    "score",
+    "gate"
+  ],
+  "params": {
+    "coins": {
+      "default": 3,
+      "min": 1,
+      "max": 12
+    },
+    "spacing": {
+      "default": 90,
+      "desc": "x distance between coins"
+    },
+    "coinY": {
+      "default": 15,
+      "desc": "coin y (15 = on the ground)"
+    },
+    "gateH": {
+      "default": 3,
+      "min": 1,
+      "max": 12
+    },
+    "startDx": {
+      "default": -300
+    }
+  },
+  "let": {
+    "gateX": "coins * spacing + 60",
+    "gh": "gateH * 30"
+  },
+  "ports": {
+    "open": {
+      "symbol": "$open"
+    },
+    "bonus": {
+      "symbol": "$bonus",
+      "desc": "spawned at the gate when all coins were collected"
+    },
+    "coins": {
+      "symbol": "@coins"
+    },
+    "score": {
+      "symbol": "@score"
+    }
+  },
+  "objects": [
+    {
+      "id": 1614,
+      "x": "=i * spacing",
+      "y": "=coinY",
+      "fields": {
+        "item_id": "@coins",
+        "pickup_item": 1
+      },
+      "repeat": {
+        "var": "i",
+        "count": "coins"
+      }
+    },
+    {
+      "id": 1611,
+      "x": "=startDx",
+      "y": 15,
+      "fields": {
+        "item_id": "@coins",
+        "target_count": "=coins",
+        "target_group": "$open",
+        "activate_group": 1
+      }
+    },
+    {
+      "id": 1,
+      "x": "=gateX + 15",
+      "y": "=15 + i * 30",
+      "groups": [
+        "$gate"
+      ],
+      "color1": "%door",
+      "repeat": {
+        "var": "i",
+        "count": "gateH"
+      }
+    },
+    {
+      "id": 1615,
+      "x": "=gateX + 15",
+      "y": "=gh + 45",
+      "scale": 0.6,
+      "fields": {
+        "item_id": "@coins"
+      }
+    },
+    {
+      "id": 1615,
+      "x": "=gateX + 15",
+      "y": "=gh + 75",
+      "scale": 0.5,
+      "fields": {
+        "item_id": "@score"
+      }
+    },
+    {
+      "id": 901,
+      "x": "=gateX - 15",
+      "y": "=gh + 120",
+      "spawnTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "target_group": "$gate",
+        "move_y": "=gh + 60",
+        "duration": 0.6,
+        "easing": 2
+      }
+    },
+    {
+      "id": 3619,
+      "x": "=gateX + 15",
+      "y": "=gh + 120",
+      "spawnTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "target_item_id": "@score",
+        "item_id_1": "@coins",
+        "typ_1": 1,
+        "target_typ": 1,
+        "assign_op": 0,
+        "op_1": 1,
+        "op_2": 3,
+        "mod": 100
+      }
+    },
+    {
+      "id": 1811,
+      "x": "=gateX - 30",
+      "y": 15,
+      "touchTriggered": true,
+      "fields": {
+        "item_id": "@coins",
+        "target_count": "=coins",
+        "comparison": 0,
+        "target_group": "$bonus",
+        "activate_group": 1
+      }
+    },
+    {
+      "id": 1817,
+      "x": "=gateX + 45",
+      "y": "=gh + 120",
+      "spawnTriggered": true,
+      "groups": [
+        "$bonus"
+      ],
+      "fields": {
+        "item_id": "@score",
+        "count": 50,
+        "modifier": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -120,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 3
+      }
+    ],
+    "duration": 3,
+    "items": [
+      "@coins",
+      "@score"
+    ],
+    "track": [
+      "$gate"
+    ],
+    "expect": {
+      "alive": true,
+      "reachX": 420,
+      "items": {
+        "@coins": 3,
+        "@score": 350
+      },
+      "moved": [
+        {
+          "group": "$gate",
+          "dy": 150
+        }
+      ]
+    }
+  },
+  "source": "builtin",
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=11420",
+          "ok": true,
+          "got": 11784.85
+        },
+        {
+          "check": "item @coin_gate1.coins==3",
+          "ok": true,
+          "got": 3
+        },
+        {
+          "check": "item @coin_gate1.score==350",
+          "ok": true,
+          "got": 350
+        },
+        {
+          "check": "moved group $coin_gate1.gate {\"dy\":150}",
+          "ok": true,
+          "got": {
+            "dx": 0,
+            "dy": 150,
+            "span": {
+              "x": 0,
+              "y": 150
+            },
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

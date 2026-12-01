@@ -23,7 +23,7 @@ import {
     serializeProps,
     type ObjectSpec,
 } from "../gd/objects.js";
-import { resolveSymbols } from "../gd/placeholders.js";
+import { resolveSymbols, SymbolTable } from "../gd/placeholders.js";
 import { encodePng } from "../png.js";
 import { defineTool } from "./define.js";
 import { filterShape, groupsSchema, objectSpecSchema, pickFilter, colorRef, objectSpecShape } from "./schemas.js";
@@ -490,12 +490,14 @@ export function registerCoreTools(server: McpServer, ctx: Ctx): void {
             title: "Free ids and symbols",
             description:
                 "Next unused group/item/block/color ids in the level. 'names' binds symbols ($group, @item, %color, &block) to free ids " +
-                "now; 'forget' drops symbols; list=true shows every symbol of the session.",
+                "now; 'bind' attaches symbols to existing ids ({\"%rim\": 1}), e.g. to reuse a level's palette in a new session; " +
+                "'forget' drops symbols; list=true shows every symbol of the session.",
             inputSchema: {
                 type: z.enum(["group", "item", "block", "color"]).optional(),
                 count: z.number().int().min(1).max(1000).optional(),
                 names: z.array(z.string()).optional(),
                 forget: z.array(z.string()).optional(),
+                bind: z.record(z.number().int().min(1).max(9999)).optional(),
                 list: z.boolean().optional(),
             },
             annotations: RO,
@@ -503,6 +505,11 @@ export function registerCoreTools(server: McpServer, ctx: Ctx): void {
         async (args) => {
             const out: Record<string, unknown> = {};
             if (args.forget) for (const n of args.forget) ctx.symbols.delete(n);
+            for (const [name, id] of Object.entries(args.bind ?? {})) {
+                if (!SymbolTable.parse(name)) throw new Error(`'${name}' is not a symbol ($group, @item, %color, &block)`);
+                ctx.symbols.set(name, id);
+            }
+            if (args.bind) out.bound = args.bind;
             if (args.names?.length) out.allocated = (await resolveAll(ctx, args.names)).allocated;
             if (args.type) out.free = (await call<{ ids: number[] }>("ids.free", { type: args.type, count: args.count ?? 1, exclude: ctx.symbols.used(args.type) })).ids;
             if (args.list || !Object.keys(out).length) out.symbols = Object.fromEntries(ctx.symbols.entries());

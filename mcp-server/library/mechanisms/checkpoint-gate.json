@@ -1,0 +1,194 @@
+{
+  "source": "builtin",
+  "name": "checkpoint-gate",
+  "title": "Checkpoint + death/reset hooks",
+  "description": "A checkpoint (respawn point) with a light that switches on when crossed, an On Death hook that flashes the screen tint and counts deaths, and a Reset trigger that re-arms a non-multi trap group on respawn. Anchor = checkpoint, ground top.",
+  "category": "flow",
+  "tags": [
+    "checkpoint",
+    "on-death",
+    "reset",
+    "respawn"
+  ],
+  "params": {
+    "lightY": {
+      "default": 105
+    }
+  },
+  "ports": {
+    "died": {
+      "symbol": "$dead",
+      "desc": "spawned on every death"
+    },
+    "respawn": {
+      "symbol": "$cp"
+    },
+    "deaths": {
+      "symbol": "@deaths"
+    }
+  },
+  "objects": [
+    {
+      "id": 2063,
+      "x": 0,
+      "y": 15,
+      "groups": [
+        "$cp"
+      ],
+      "fields": {
+        "respawn_id": "$cp"
+      }
+    },
+    {
+      "id": 1888,
+      "x": 0,
+      "y": "=lightY",
+      "groups": [
+        "$cplight"
+      ],
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 1007,
+      "x": -30,
+      "y": 15,
+      "fields": {
+        "target_group": "$cplight",
+        "opacity": 0.2,
+        "duration": 0
+      }
+    },
+    {
+      "id": 1007,
+      "x": 30,
+      "y": 15,
+      "fields": {
+        "target_group": "$cplight",
+        "opacity": 1,
+        "duration": 0.4
+      }
+    },
+    {
+      "id": 1006,
+      "x": 30,
+      "y": 45,
+      "fields": {
+        "target_id": "$cplight",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": 0.1,
+        "fade_out": 0.5
+      }
+    },
+    {
+      "id": 1812,
+      "x": -30,
+      "y": 45,
+      "fields": {
+        "group_id": "$dead",
+        "activate_group": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1817,
+      "x": 0,
+      "y": 165,
+      "groups": [
+        "$dead"
+      ],
+      "fields": {
+        "item_id": "@deaths",
+        "count": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": 30,
+      "y": 165,
+      "groups": [
+        "$dead"
+      ],
+      "fields": {
+        "target_id": "%hazard",
+        "target_type": 0,
+        "red": 255,
+        "green": 0,
+        "blue": 60,
+        "fade_in": 0,
+        "hold": 0.1,
+        "fade_out": 0.6
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 3618,
+      "x": 60,
+      "y": 165,
+      "groups": [
+        "$dead"
+      ],
+      "fields": {
+        "group_id": "$trap"
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -90,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 1.2
+      }
+    ],
+    "duration": 1.2,
+    "items": [
+      "@deaths"
+    ],
+    "expect": {
+      "alive": true,
+      "reachX": 120,
+      "items": {
+        "@deaths": 0
+      }
+    }
+  },
+  "notes": [
+    "Editor playtests end on death, so the respawn path itself is only checked in real play."
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=19120",
+          "ok": true,
+          "got": 19254.37
+        },
+        {
+          "check": "item @checkpoint_gate1.deaths==0",
+          "ok": true,
+          "got": 0
+        }
+      ]
+    }
+  }
+}

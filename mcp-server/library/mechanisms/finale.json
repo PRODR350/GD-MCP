@@ -1,0 +1,208 @@
+{
+  "source": "builtin",
+  "name": "finale",
+  "title": "Finale (end trigger)",
+  "description": "End sequence: the camera zooms in, confetti particles burst, a 'GG' text pops, then the End trigger finishes the level, pulling the player to the $endpos marker and running $endfx. legacy=1 swaps in the old End trigger (classic end wall). Note: End does not complete the level inside an editor playtest. Anchor = finish line, ground top.",
+  "category": "flow",
+  "tags": [
+    "end",
+    "old-end",
+    "finale",
+    "confetti",
+    "camera"
+  ],
+  "params": {
+    "legacy": {
+      "default": 0,
+      "min": 0,
+      "max": 1
+    },
+    "endDx": {
+      "default": 300
+    },
+    "text": {
+      "default": 0,
+      "desc": "unused; the text is GG"
+    }
+  },
+  "ports": {
+    "endfx": {
+      "symbol": "$endfx"
+    },
+    "endpos": {
+      "symbol": "$endpos"
+    }
+  },
+  "objects": [
+    {
+      "id": 914,
+      "x": 120,
+      "y": 150,
+      "fields": {
+        "text": "R0c="
+      },
+      "scale": 2,
+      "groups": [
+        "$gg"
+      ],
+      "color1": "%text"
+    },
+    {
+      "id": 1049,
+      "x": -60,
+      "y": 15,
+      "fields": {
+        "target_group": "$gg",
+        "activate_group": 0
+      }
+    },
+    {
+      "id": 2065,
+      "x": 120,
+      "y": 240,
+      "groups": [
+        "$confetti"
+      ],
+      "hidden": true,
+      "fields": {
+        "quick_start": 1
+      }
+    },
+    {
+      "id": 1887,
+      "x": 120,
+      "y": 120,
+      "groups": [
+        "$cpos"
+      ],
+      "noTouch": true,
+      "hidden": true
+    },
+    {
+      "id": 1888,
+      "x": "=endDx + 60",
+      "y": 45,
+      "groups": [
+        "$endpos"
+      ],
+      "color1": "%gold",
+      "noTouch": true
+    },
+    {
+      "id": 1913,
+      "x": 0,
+      "y": 15,
+      "fields": {
+        "zoom": 1.4,
+        "time": 1,
+        "easing": 2
+      }
+    },
+    {
+      "id": 1049,
+      "x": 0,
+      "y": 45,
+      "fields": {
+        "target_group": "$gg",
+        "activate_group": 1
+      }
+    },
+    {
+      "id": 2067,
+      "x": 0,
+      "y": 75,
+      "fields": {
+        "target_group": "$gg",
+        "center_group": "$gg",
+        "scale_trigger_scale_x": 1.5,
+        "scale_trigger_scale_y": 1.5,
+        "duration": 0.4,
+        "easing": 6
+      }
+    },
+    {
+      "id": 3608,
+      "x": 0,
+      "y": 105,
+      "fields": {
+        "particle_group": "$confetti",
+        "position_group": "$cpos",
+        "particle_scale": 1.5
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": 30,
+      "y": 240,
+      "groups": [
+        "$endfx"
+      ],
+      "fields": {
+        "target_id": "%glow",
+        "target_type": 0,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": 0.1,
+        "fade_out": 0.6
+      }
+    },
+    {
+      "id": 3600,
+      "x": "=endDx",
+      "y": 15,
+      "fields": {
+        "spawn_id": "$endfx",
+        "target_pos": "$endpos"
+      },
+      "if": "legacy == 0"
+    },
+    {
+      "id": 1931,
+      "x": "=endDx",
+      "y": 15,
+      "fields": {
+        "group_id": "$endfx",
+        "lock_y": 1
+      },
+      "if": "legacy == 1"
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -60,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 1.8
+      }
+    ],
+    "duration": 2,
+    "expect": {
+      "alive": true
+    }
+  },
+  "notes": [
+    "End (3600) and Old End (1931) do not complete the level in an editor playtest; verify the ending in a real play."
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "source": "builtin",
+  "name": "gravity-room",
+  "title": "Gameplay rotation room",
+  "description": "Inside the room a Gameplay Rotation trigger turns gravity upward (the player falls to the ceiling and walks upside down), a Reverse trigger flips the direction for the return leg, and at the exit gravity is restored. Anchor = room start, ground top. Classic mode only: Gameplay Rotation and Reverse are ignored in platformer mode.",
+  "category": "physics",
+  "tags": [
+    "gameplay-rotation",
+    "gravity",
+    "reverse",
+    "room"
+  ],
+  "params": {
+    "length": {
+      "default": 450
+    },
+    "ceil": {
+      "default": 150,
+      "desc": "ceiling height (units)"
+    }
+  },
+  "objects": [
+    {
+      "id": 1,
+      "x": "=15 + i * 30",
+      "y": "=ceil + 15",
+      "color1": "%rim",
+      "repeat": {
+        "var": "i",
+        "count": "length / 30"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=length / 2",
+      "y": "=ceil / 2",
+      "scaleX": "=length / 30",
+      "scaleY": "=ceil / 30",
+      "noTouch": true,
+      "zLayer": "B3",
+      "color1": "%fill"
+    },
+    {
+      "id": 2900,
+      "x": 30,
+      "y": 15,
+      "fields": {
+        "gravity_dir": 4,
+        "arrow_dir": 1
+      }
+    },
+    {
+      "id": 2900,
+      "x": "=length - 30",
+      "y": "=ceil - 15",
+      "fields": {
+        "gravity_dir": 4,
+        "arrow_dir": 2
+      }
+    },
+    {
+      "id": 1917,
+      "x": "=length + 60",
+      "y": 15
+    },
+    {
+      "id": 1917,
+      "x": "=length + 120",
+      "y": 15
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -30,
+      "dy": 15,
+      "platformer": false
+    },
+    "duration": 2,
+    "expect": {
+      "alive": true,
+      "stayBelowX": 540
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "maxX<38040",
+          "ok": true,
+          "got": 38010.8
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Gameplay Rotation (2900): key 166 is the MOVE direction and 167 the GROUND direction (PlayerObject/RotateGameplayGameObject bindings); the editor labels gravity_dir/arrow_dir are swapped. Normal play = 166 right (4), 167 down (2).",
+    "Gameplay Rotation and Reverse are ignored in platformer mode; the test runs from a classic start (from.platformer false).",
+    "The test verifies the Reverse (player turns back before length+90); the rotation itself is not observable from sampled positions yet (needs PlayerObject m_isUpsideDown/m_isSideways in play samples)."
+  ],
+  "verifiedScope": "reverse only"
+}

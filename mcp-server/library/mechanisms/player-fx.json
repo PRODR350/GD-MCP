@@ -1,0 +1,145 @@
+{
+  "source": "builtin",
+  "name": "player-fx",
+  "title": "Player effects strip",
+  "description": "A strip of player-level effects: Hide Player into a 'ghost' segment and Show Player at its exit, a Scale pulse on a marker, Options (custom respawn time, no death sfx), a Player Control brake pad, a Percent trigger writing the level progress into @pct shown on a label, an Object Control on the label, and BPM guide lines for the editor. Anchor = start, ground top.",
+  "category": "player",
+  "tags": [
+    "hide-player",
+    "show-player",
+    "options",
+    "player-control",
+    "percent",
+    "object-control",
+    "bpm"
+  ],
+  "params": {
+    "ghost": {
+      "default": 240,
+      "desc": "length of the hidden segment"
+    }
+  },
+  "ports": {
+    "pct": {
+      "symbol": "@pct"
+    }
+  },
+  "objects": [
+    {
+      "id": 2899,
+      "x": -30,
+      "y": 15,
+      "fields": {
+        "edit_respawn_time": 1,
+        "respawn_time": 0.5,
+        "no_death_sfx": 1
+      }
+    },
+    {
+      "id": 3642,
+      "x": -30,
+      "y": 45,
+      "fields": {
+        "10": 60,
+        "bpm": 128,
+        "bpb": 4
+      }
+    },
+    {
+      "id": 3663,
+      "x": -30,
+      "y": 75,
+      "fields": {
+        "target_item_id": "@pct",
+        "percent": 1
+      }
+    },
+    {
+      "id": 1615,
+      "x": 60,
+      "y": 180,
+      "groups": [
+        "$pctlabel"
+      ],
+      "fields": {
+        "item_id": "@pct"
+      }
+    },
+    {
+      "id": 3655,
+      "x": -30,
+      "y": 105,
+      "fields": {
+        "target_id": "$pctlabel"
+      }
+    },
+    {
+      "id": 1612,
+      "x": 0,
+      "y": 15
+    },
+    {
+      "id": 1,
+      "x": "=ghost / 2",
+      "y": 75,
+      "scaleX": "=ghost / 30",
+      "scaleY": 0.1,
+      "noTouch": true,
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 1613,
+      "x": "=ghost",
+      "y": 15
+    },
+    {
+      "id": 1932,
+      "x": "=ghost + 60",
+      "y": 15,
+      "fields": {
+        "p1": 1,
+        "stop_slide": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -60,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 2
+      }
+    ],
+    "duration": 2,
+    "items": [
+      "@pct"
+    ],
+    "expect": {
+      "alive": true,
+      "reachX": 360
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=32360",
+          "ok": true,
+          "got": 32533.46
+        }
+      ]
+    }
+  }
+}

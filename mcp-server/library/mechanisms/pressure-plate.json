@@ -1,0 +1,247 @@
+{
+  "name": "pressure-plate",
+  "title": "Pressure plate opens a gate",
+  "description": "Stepping on a glowing floor plate (collision blocks checked against player 1 by a Collision trigger) spawns $open: the gate slides up, the plate flashes and dims. Anchor = left end of the plate, ground top.",
+  "category": "gate",
+  "tags": [
+    "switch",
+    "plate",
+    "collision",
+    "gate"
+  ],
+  "params": {
+    "plateW": {
+      "default": 2,
+      "min": 1,
+      "max": 10,
+      "desc": "plate width in blocks"
+    },
+    "gateDx": {
+      "default": 180,
+      "desc": "gate x relative to the plate"
+    },
+    "gateH": {
+      "default": 3,
+      "min": 1,
+      "max": 12,
+      "desc": "gate height in blocks"
+    },
+    "duration": {
+      "default": 0.5,
+      "min": 0.05,
+      "max": 5
+    },
+    "startDx": {
+      "default": -300,
+      "desc": "x of the Collision trigger (it starts listening when activated)"
+    }
+  },
+  "let": {
+    "gh": "gateH * 30"
+  },
+  "ports": {
+    "open": {
+      "symbol": "$open",
+      "desc": "spawned when the plate is pressed"
+    },
+    "gate": {
+      "symbol": "$gate"
+    },
+    "plate": {
+      "symbol": "&plate",
+      "desc": "collision block id of the plate"
+    }
+  },
+  "objects": [
+    {
+      "id": 1,
+      "x": "=15 + i * 30",
+      "y": 3,
+      "scaleY": 0.2,
+      "noTouch": true,
+      "groups": [
+        "$platevis"
+      ],
+      "color1": "%gold",
+      "repeat": {
+        "var": "i",
+        "count": "plateW"
+      }
+    },
+    {
+      "id": 1816,
+      "x": "=15 + i * 30",
+      "y": 15,
+      "fields": {
+        "block_id": "&plate"
+      },
+      "repeat": {
+        "var": "i",
+        "count": "plateW"
+      }
+    },
+    {
+      "id": 1815,
+      "x": "=startDx",
+      "y": 15,
+      "fields": {
+        "p1": 1,
+        "target_id": "$open",
+        "activate_group": 1,
+        "block_b_id": "&plate"
+      }
+    },
+    {
+      "id": 1,
+      "x": "=gateDx + 15",
+      "y": "=15 + i * 30",
+      "groups": [
+        "$gate"
+      ],
+      "color1": "%door",
+      "repeat": {
+        "var": "i",
+        "count": "gateH"
+      }
+    },
+    {
+      "id": 901,
+      "x": "=gateDx - 15",
+      "y": "=gh + 75",
+      "spawnTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "target_group": "$gate",
+        "move_y": "=gh + 30",
+        "duration": "=duration",
+        "easing": 2
+      }
+    },
+    {
+      "id": 1006,
+      "x": "=gateDx + 15",
+      "y": "=gh + 75",
+      "spawnTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "target_id": "$platevis",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": 0.05,
+        "fade_out": 0.4
+      }
+    },
+    {
+      "id": 1007,
+      "x": "=gateDx + 45",
+      "y": "=gh + 75",
+      "spawnTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "target_group": "$platevis",
+        "opacity": 0.35,
+        "duration": 0.6
+      }
+    },
+    {
+      "id": 1817,
+      "x": "=gateDx + 75",
+      "y": "=gh + 75",
+      "spawnTriggered": true,
+      "groups": [
+        "$open"
+      ],
+      "fields": {
+        "item_id": "@pressed",
+        "count": 1,
+        "modifier": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -150,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 2.5
+      }
+    ],
+    "duration": 2.5,
+    "items": [
+      "@pressed"
+    ],
+    "track": [
+      "$gate"
+    ],
+    "expect": {
+      "alive": true,
+      "reachX": 300,
+      "items": {
+        "@pressed": 1
+      },
+      "moved": [
+        {
+          "group": "$gate",
+          "dy": 120
+        }
+      ]
+    }
+  },
+  "source": "builtin",
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=10300",
+          "ok": true,
+          "got": 10599.17
+        },
+        {
+          "check": "item @pressure_plate2.pressed==1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "moved group $pressure_plate2.gate {\"dy\":120}",
+          "ok": true,
+          "got": {
+            "dx": 0,
+            "dy": 120,
+            "span": {
+              "x": 0,
+              "y": 120
+            },
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "notes": [
+    "With P1/P2 checked the player takes the place of Block A: put the collision block id in Block B (key 95). Block A + P1 never fires."
+  ]
+}

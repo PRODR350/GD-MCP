@@ -1,0 +1,347 @@
+{
+  "source": "builtin",
+  "name": "theme-shift",
+  "title": "Theme shift (environment + colors)",
+  "description": "Crossing the line re-themes the level: new background, ground and middleground textures, BG/MG parallax speed, middleground offset, background effect on/off, a BG gradient, and every legacy color trigger (BG, G, G2, Line, Line2, 3DL, Obj, Col1-4) plus a modern Color trigger fade to the target palette. Anchor = line, ground top. Params pick textures and the hue of the new palette.",
+  "category": "environment",
+  "tags": [
+    "theme",
+    "background",
+    "ground",
+    "middleground",
+    "color",
+    "gradient",
+    "legacy"
+  ],
+  "params": {
+    "bg": {
+      "default": 12,
+      "min": 1,
+      "max": 59
+    },
+    "ground": {
+      "default": 9,
+      "min": 1,
+      "max": 22
+    },
+    "mg": {
+      "default": 2,
+      "min": 0,
+      "max": 3
+    },
+    "fade": {
+      "default": 1.5
+    },
+    "r": {
+      "default": 40
+    },
+    "g": {
+      "default": 10
+    },
+    "b": {
+      "default": 90
+    },
+    "recolorPalette": {
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "desc": "1 = also recolor channels 1-4 (legacy Col1-4 triggers)"
+    }
+  },
+  "ports": {
+    "gtl": {
+      "symbol": "$gtl"
+    }
+  },
+  "objects": [
+    {
+      "id": 3029,
+      "x": 0,
+      "y": 15,
+      "fields": {
+        "background": "=bg"
+      }
+    },
+    {
+      "id": 3030,
+      "x": 0,
+      "y": 45,
+      "fields": {
+        "ground": "=ground"
+      }
+    },
+    {
+      "id": 3031,
+      "x": 0,
+      "y": 75,
+      "fields": {
+        "middle_ground": "=mg"
+      }
+    },
+    {
+      "id": 2999,
+      "x": 0,
+      "y": 105,
+      "fields": {
+        "offset": 60,
+        "duration": "=fade",
+        "easing": 1
+      }
+    },
+    {
+      "id": 3606,
+      "x": 0,
+      "y": 135,
+      "fields": {
+        "mod_x": 0.6,
+        "mod_y": 1
+      }
+    },
+    {
+      "id": 3612,
+      "x": 0,
+      "y": 165,
+      "fields": {
+        "mod_x": 0.8,
+        "mod_y": 1
+      }
+    },
+    {
+      "id": 1819,
+      "x": 0,
+      "y": 195
+    },
+    {
+      "id": 1818,
+      "x": 30,
+      "y": 195
+    },
+    {
+      "id": 29,
+      "x": 30,
+      "y": 15,
+      "fields": {
+        "red": "=r",
+        "green": "=g",
+        "blue": "=b",
+        "duration": "=fade"
+      }
+    },
+    {
+      "id": 30,
+      "x": 30,
+      "y": 45,
+      "fields": {
+        "red": "=r / 2",
+        "green": "=g / 2",
+        "blue": "=b / 2",
+        "duration": "=fade"
+      }
+    },
+    {
+      "id": 900,
+      "x": 30,
+      "y": 75,
+      "fields": {
+        "red": "=r / 3",
+        "green": "=g / 3",
+        "blue": "=b / 3",
+        "duration": "=fade"
+      }
+    },
+    {
+      "id": 104,
+      "x": 30,
+      "y": 105,
+      "fields": {
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "duration": "=fade"
+      }
+    },
+    {
+      "id": 915,
+      "x": 30,
+      "y": 135,
+      "fields": {
+        "red": "=min(255, r * 3)",
+        "green": "=min(255, g * 3)",
+        "blue": "=min(255, b * 3)",
+        "duration": "=fade",
+        "blending": 1
+      }
+    },
+    {
+      "id": 744,
+      "x": 30,
+      "y": 165,
+      "fields": {
+        "red": "=r",
+        "green": "=g",
+        "blue": "=b",
+        "duration": "=fade"
+      }
+    },
+    {
+      "id": 105,
+      "x": 60,
+      "y": 15,
+      "fields": {
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "duration": "=fade"
+      }
+    },
+    {
+      "id": 221,
+      "x": 60,
+      "y": 45,
+      "fields": {
+        "red": "=min(255, r * 4)",
+        "green": "=min(255, g * 4)",
+        "blue": 255,
+        "duration": "=fade"
+      },
+      "if": "recolorPalette"
+    },
+    {
+      "id": 717,
+      "x": 60,
+      "y": 75,
+      "fields": {
+        "red": 255,
+        "green": "=min(255, g * 6)",
+        "blue": "=min(255, b * 2)",
+        "duration": "=fade",
+        "blending": 1
+      },
+      "if": "recolorPalette"
+    },
+    {
+      "id": 718,
+      "x": 60,
+      "y": 105,
+      "fields": {
+        "red": 255,
+        "green": 40,
+        "blue": 90,
+        "duration": "=fade"
+      },
+      "if": "recolorPalette"
+    },
+    {
+      "id": 743,
+      "x": 60,
+      "y": 135,
+      "fields": {
+        "red": 255,
+        "green": 210,
+        "blue": 80,
+        "duration": "=fade"
+      },
+      "if": "recolorPalette"
+    },
+    {
+      "id": 899,
+      "x": 60,
+      "y": 165,
+      "fields": {
+        "target_color": "%fill",
+        "red": "=r / 2",
+        "green": "=g / 2",
+        "blue": "=b / 2",
+        "duration": "=fade"
+      }
+    },
+    {
+      "id": 1764,
+      "x": -150,
+      "y": 30,
+      "groups": [
+        "$gbl"
+      ],
+      "hidden": true,
+      "noTouch": true
+    },
+    {
+      "id": 1764,
+      "x": 150,
+      "y": 30,
+      "groups": [
+        "$gbr"
+      ],
+      "hidden": true,
+      "noTouch": true
+    },
+    {
+      "id": 1764,
+      "x": -150,
+      "y": 400,
+      "groups": [
+        "$gtl"
+      ],
+      "hidden": true,
+      "noTouch": true
+    },
+    {
+      "id": 1764,
+      "x": 150,
+      "y": 400,
+      "groups": [
+        "$gtr"
+      ],
+      "hidden": true,
+      "noTouch": true
+    },
+    {
+      "id": 2903,
+      "x": 90,
+      "y": 15,
+      "fields": {
+        "u_bl": "$gbl",
+        "d_br": "$gbr",
+        "l_tl": "$gtl",
+        "r_tr": "$gtr",
+        "layer": 1,
+        "gradient_id": 1,
+        "blending": 0
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -90,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 1
+      }
+    ],
+    "duration": 1.5,
+    "expect": {
+      "alive": true
+    }
+  },
+  "notes": [
+    "Legacy color triggers target fixed channels: 29 BG 1000, 30 G 1001, 900 G2 1009, 104 Line 1002, 915 Line2, 744 3DL 1003, 105 Obj 1004, 221/717/718/743 Col1-4 = channels 1-4 (they recolor the palette)."
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        }
+      ]
+    }
+  }
+}

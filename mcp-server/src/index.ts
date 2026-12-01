@@ -7,6 +7,7 @@ import type { Ctx } from "./context.js";
 import { SymbolTable } from "./gd/placeholders.js";
 import { registerBuildTools } from "./tools/build.js";
 import { registerCoreTools } from "./tools/core.js";
+import { registerLibraryTools } from "./tools/library.js";
 
 export const VERSION = "1.0.0";
 
@@ -39,6 +40,7 @@ async function main(): Promise<void> {
     const server = new McpServer({ name: "geometry-dash", version: VERSION }, { instructions: INSTRUCTIONS });
     registerCoreTools(server, ctx);
     registerBuildTools(server, ctx);
+    registerLibraryTools(server, ctx);
     await server.connect(new StdioServerTransport());
     process.stderr.write(`gd-mcp ${VERSION} ready (bridge ${bridge.url})\n`);
 }
