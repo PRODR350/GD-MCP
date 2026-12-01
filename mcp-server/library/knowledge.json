@@ -230,5 +230,30 @@
       "1585"
     ],
     "date": "2026-12-01"
+  },
+  {
+    "id": 22,
+    "topic": "deco",
+    "text": "Blending colors (e.g. glow channels) are drawn in a separate batch UNDER the opaque objects of the same z layer, whatever the z order: put lit lines on a higher layer (B1) than their dark backing (B2). Large scaled deco is culled by its center, so chunk long strips (<= 300 units).",
+    "tags": [
+      "deco",
+      "blending",
+      "zLayer",
+      "culling"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 23,
+    "topic": "spike rows vs jump length (platformer)",
+    "text": "A platformer cube jump covers ~131 units. Three 30-unit spikes in a row (~90 units of hitbox + the 30-unit player) leave a ~11-unit / 0.03 s take-off window: measured, only one tap time of 4 passed. Keep rows to 2 spikes (window ~0.13 s) or add a jump pad. Sweep tap times with gd_playtest to measure a window before shipping.",
+    "tags": [
+      "design",
+      "spike",
+      "jump",
+      "platformer",
+      "difficulty"
+    ],
+    "date": "2026-12-01"
   }
 ]

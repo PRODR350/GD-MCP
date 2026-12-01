@@ -1,0 +1,327 @@
+{
+  "source": "builtin",
+  "name": "lab-corridor",
+  "title": "Neon lab corridor (decoration)",
+  "description": "Modern sci-fi backdrop for a stretch of level: dark ceiling slab with a light line, glass back panels of random heights with lit edges, magenta light strips that pulse on a beat clock, hanging lamps, faint rings far behind and floating dust. Objects are chunked every 300 units so nothing gets culled. Colors: %labdark, %labpanel, %labline, %labstrip, %star. The clock stops at the end of the corridor. Anchor = corridor start, ground top.",
+  "category": "deco",
+  "tags": [
+    "deco",
+    "background",
+    "neon",
+    "lab",
+    "pulse",
+    "modern"
+  ],
+  "params": {
+    "length": {
+      "default": 1200,
+      "min": 300,
+      "max": 30000
+    },
+    "H": {
+      "default": 270,
+      "min": 150,
+      "max": 600,
+      "desc": "ceiling height (units)"
+    },
+    "beat": {
+      "default": 0.5,
+      "min": 0,
+      "max": 4,
+      "desc": "strip pulse period (s), 0 = no pulse"
+    },
+    "dust": {
+      "default": 50,
+      "min": 20,
+      "max": 400,
+      "desc": "spacing of floating dust"
+    },
+    "seed": {
+      "default": 1
+    }
+  },
+  "let": {
+    "n300": "ceil(length / 300)",
+    "n150": "ceil(length / 150)"
+  },
+  "ports": {
+    "strips": {
+      "symbol": "$strips"
+    },
+    "beat": {
+      "symbol": "$beat"
+    }
+  },
+  "objects": [
+    {
+      "id": 211,
+      "x": "=150 + i * 300",
+      "y": 1,
+      "scaleX": 10,
+      "scaleY": 0.07,
+      "color1": "%labline",
+      "zLayer": "T1",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n300"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=150 + i * 300",
+      "y": "=H + 30",
+      "scaleX": 10,
+      "scaleY": 2,
+      "color1": "%labdark",
+      "zLayer": "B1",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n300"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=150 + i * 300",
+      "y": "=H",
+      "scaleX": 10,
+      "scaleY": 0.07,
+      "color1": "%labline",
+      "zLayer": "B1",
+      "zOrder": 5,
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n300"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=75 + i * 150",
+      "y": "=20 + (90 + 120 * ((sin((i + seed * 7) * 12.9898) * 43758.5453) - floor(sin((i + seed * 7) * 12.9898) * 43758.5453))) / 2",
+      "scaleX": 4.3,
+      "scaleY": "=(90 + 120 * ((sin((i + seed * 7) * 12.9898) * 43758.5453) - floor(sin((i + seed * 7) * 12.9898) * 43758.5453))) / 30",
+      "color1": "%labpanel",
+      "zLayer": "B3",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n150"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=75 + i * 150",
+      "y": "=20 + 90 + 120 * ((sin((i + seed * 7) * 12.9898) * 43758.5453) - floor(sin((i + seed * 7) * 12.9898) * 43758.5453))",
+      "scaleX": 4.3,
+      "scaleY": 0.06,
+      "color1": "%labline",
+      "zLayer": "B2",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n150"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=75 + i * 150 - 58",
+      "y": "=20 + (90 + 120 * ((sin((i + seed * 7) * 12.9898) * 43758.5453) - floor(sin((i + seed * 7) * 12.9898) * 43758.5453))) / 2",
+      "scaleX": 0.06,
+      "scaleY": "=(90 + 120 * ((sin((i + seed * 7) * 12.9898) * 43758.5453) - floor(sin((i + seed * 7) * 12.9898) * 43758.5453))) / 30",
+      "color1": "%cyanglow",
+      "zLayer": "B2",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n150"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=30 + i * 60",
+      "y": "=H + 40",
+      "scaleX": 0.8,
+      "scaleY": 0.15,
+      "color1": "%labpanel",
+      "zLayer": "B1",
+      "zOrder": 3,
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "floor(length / 60)"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=i * 300",
+      "y": "=H / 2",
+      "scaleX": 0.1,
+      "scaleY": "=H / 30",
+      "color1": "%labstrip",
+      "zLayer": "B2",
+      "groups": [
+        "$strips"
+      ],
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n300 + 1"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=150 + i * 300",
+      "y": "=H - 15",
+      "scaleX": 0.05,
+      "scaleY": 1,
+      "color1": "%labline",
+      "zLayer": "B1",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n300"
+      }
+    },
+    {
+      "id": 1888,
+      "x": "=150 + i * 300",
+      "y": "=H - 40",
+      "scale": 0.6,
+      "color1": "%labline",
+      "zLayer": "B1",
+      "groups": [
+        "$lamps"
+      ],
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "n300"
+      }
+    },
+    {
+      "id": 3621,
+      "x": "=300 + i * 600",
+      "y": "=H / 2 + 10",
+      "scale": 3.5,
+      "color1": "%labpanel",
+      "zLayer": "B4",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "ceil(length / 600)"
+      }
+    },
+    {
+      "id": 1887,
+      "x": "=dust / 2 + i * dust",
+      "y": "=40 + (H - 90) * ((sin((i * 3 + seed) * 12.9898) * 43758.5453) - floor(sin((i * 3 + seed) * 12.9898) * 43758.5453))",
+      "scale": "=0.3 + 0.4 * ((sin((i * 5 + seed) * 12.9898) * 43758.5453) - floor(sin((i * 5 + seed) * 12.9898) * 43758.5453))",
+      "color1": "%star",
+      "zLayer": "B2",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "floor(length / dust)"
+      }
+    },
+    {
+      "id": 1268,
+      "x": 0,
+      "y": "=H + 90",
+      "fields": {
+        "target_group": "$beat"
+      },
+      "if": "beat > 0"
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": 30,
+      "y": "=H + 90",
+      "groups": [
+        "$beat"
+      ],
+      "fields": {
+        "target_id": "$strips",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": 0,
+        "fade_out": "=beat * 0.8"
+      },
+      "if": "beat > 0"
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": 60,
+      "y": "=H + 90",
+      "groups": [
+        "$beat"
+      ],
+      "fields": {
+        "target_id": "$lamps",
+        "target_type": 1,
+        "red": 255,
+        "green": 46,
+        "blue": 200,
+        "fade_in": 0,
+        "hold": 0,
+        "fade_out": "=beat * 0.9"
+      },
+      "if": "beat > 0"
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1268,
+      "x": 90,
+      "y": "=H + 90",
+      "groups": [
+        "$beat"
+      ],
+      "fields": {
+        "target_group": "$beat",
+        "delay": "=beat"
+      },
+      "if": "beat > 0"
+    },
+    {
+      "id": 1616,
+      "x": "=length",
+      "y": "=H + 90",
+      "fields": {
+        "target_group": "$beat"
+      },
+      "if": "beat > 0"
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -30,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 2
+      }
+    ],
+    "duration": 2,
+    "expect": {
+      "alive": true,
+      "reachX": 400
+    }
+  },
+  "notes": [
+    "Large scaled decoration is culled by its center: keep pieces <= 300 units wide.",
+    "Pseudo-random heights come from frac(sin(i*12.9898)*43758.5453); change 'seed' for another layout."
+  ]
+}

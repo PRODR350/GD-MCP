@@ -2,7 +2,7 @@
   "source": "builtin",
   "name": "finale",
   "title": "Finale (end trigger)",
-  "description": "End sequence: the camera zooms in, confetti particles burst, a 'GG' text pops, then the End trigger finishes the level, pulling the player to the $endpos marker and running $endfx. legacy=1 swaps in the old End trigger (classic end wall). Note: End does not complete the level inside an editor playtest. Anchor = finish line, ground top.",
+  "description": "End sequence: the camera zooms in, confetti particles burst, a 'GG' text pops, then the End trigger finishes the level, pulling the player to the $endpos marker and running $endfx. end=0 keeps only the effects (for a level that already has its own End), gg=0 drops the text, legacy=1 swaps in the old End trigger (classic end wall). Note: End does not complete the level inside an editor playtest. Anchor = finish line, ground top.",
   "category": "flow",
   "tags": [
     "end",
@@ -20,9 +20,17 @@
     "endDx": {
       "default": 300
     },
-    "text": {
-      "default": 0,
-      "desc": "unused; the text is GG"
+    "end": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "desc": "0 = effects only (the level keeps its own End trigger)"
+    },
+    "gg": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "desc": "0 = no GG text"
     }
   },
   "ports": {
@@ -45,7 +53,8 @@
       "groups": [
         "$gg"
       ],
-      "color1": "%text"
+      "color1": "%text",
+      "if": "gg"
     },
     {
       "id": 1049,
@@ -54,7 +63,8 @@
       "fields": {
         "target_group": "$gg",
         "activate_group": 0
-      }
+      },
+      "if": "gg"
     },
     {
       "id": 2065,
@@ -86,7 +96,8 @@
         "$endpos"
       ],
       "color1": "%gold",
-      "noTouch": true
+      "noTouch": true,
+      "if": "end"
     },
     {
       "id": 1913,
@@ -105,7 +116,8 @@
       "fields": {
         "target_group": "$gg",
         "activate_group": 1
-      }
+      },
+      "if": "gg"
     },
     {
       "id": 2067,
@@ -118,7 +130,8 @@
         "scale_trigger_scale_y": 1.5,
         "duration": 0.4,
         "easing": 6
-      }
+      },
+      "if": "gg"
     },
     {
       "id": 3608,
@@ -158,7 +171,7 @@
         "spawn_id": "$endfx",
         "target_pos": "$endpos"
       },
-      "if": "legacy == 0"
+      "if": "end && legacy == 0"
     },
     {
       "id": 1931,
@@ -168,7 +181,7 @@
         "group_id": "$endfx",
         "lock_y": 1
       },
-      "if": "legacy == 1"
+      "if": "end && legacy == 1"
     }
   ],
   "test": {
