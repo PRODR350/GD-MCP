@@ -1,3 +1,6 @@
+# v1.0.2
+- Down key: Down arrow / S spawn the "down-group" setting (default 9999) while playing, so levels get a 4th direction. play.input / play.script accept button "down".
+
 # v1.0.1
 - Screenshots render the whole editor view (they only captured its bottom-left corner).
 - Camera, rect filters, pivots, absolute moves and bounds use level coordinates like objects (ground top = y 0).

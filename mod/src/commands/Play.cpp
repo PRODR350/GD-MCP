@@ -1,3 +1,4 @@
+#include "../DownKey.hpp"
 #include "../util/Editor.hpp"
 
 #include <algorithm>
@@ -12,12 +13,22 @@ using namespace gdmcp::editor;
 
 namespace {
     using Clock = std::chrono::steady_clock;
+    constexpr int DOWN = 4;
 
     int buttonId(std::string const& name) {
         if (name == "jump") return 1;
         if (name == "left") return 2;
         if (name == "right") return 3;
-        throw CommandError("button must be jump, left or right");
+        if (name == "down") return DOWN;
+        throw CommandError("button must be jump, left, right or down");
+    }
+
+    // "down" is not a GD button: a press spawns the down-group like the Down key does, a release does nothing.
+    void press(LevelEditorLayer* layer, bool down, int button, bool player1) {
+        if (button == DOWN) {
+            if (down) pressDown(layer);
+        }
+        else layer->handleButton(down, button, player1);
     }
 
     char const* modeName(PlayerObject* p) {
@@ -158,8 +169,8 @@ namespace {
 
         while (s->next < s->steps.size() && s->steps[s->next].t <= t) {
             auto const& step = s->steps[s->next++];
-            layer->handleButton(step.down, step.button, step.player1);
-            s->held[step.player1 ? 0 : 1][step.button] = step.down;
+            press(layer, step.down, step.button, step.player1);
+            if (step.button != DOWN) s->held[step.player1 ? 0 : 1][step.button] = step.down;
         }
 
         auto player = layer->m_player1;
@@ -208,7 +219,8 @@ static CommandRegistrar s_playState(
 
 static CommandRegistrar s_playInput(
     "play.input",
-    "Press or release a player button during an editor playtest: {button: jump|left|right, down: bool, player2=false}.",
+    "Press or release a player button during an editor playtest: {button: jump|left|right|down, down: bool, player2=false}. "
+    "down spawns the mod's down-group (the Down key).",
     true,
     [](json const& p) -> json {
         auto layer = require();
@@ -216,7 +228,7 @@ static CommandRegistrar s_playInput(
         int button = buttonId(param<std::string>(p, "button", "jump"));
         bool down = param<bool>(p, "down", true);
         bool player1 = !param<bool>(p, "player2", false);
-        layer->handleButton(down, button, player1);
+        press(layer, down, button, player1);
         return json{{"button", button}, {"down", down}};
     }
 );

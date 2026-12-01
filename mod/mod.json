@@ -8,7 +8,7 @@
 	},
 	"id": "prodr.gd-mcp",
 	"name": "GD MCP Bridge",
-	"version": "v1.0.1",
+	"version": "v1.0.2",
 	"developer": "PRODR",
 	"description": "Lets Claude (or any MCP client) build levels live in the editor through a local JSON-RPC bridge.",
 	"tags": ["editor", "utility", "developer"],
@@ -59,6 +59,18 @@
 			"default": 60,
 			"min": 5,
 			"max": 600
+		},
+		"down-group": {
+			"type": "int",
+			"name": "Down key group",
+			"description": "GD has no Down input. While playing (and in editor playtests), <cy>Down arrow</c> or <cy>S</c> spawns this group so levels can react to a 4th direction. <cr>0</c> = off.",
+			"default": 9999,
+			"min": 0,
+			"max": 9999,
+			"control": {
+				"slider": false,
+				"arrows": false
+			}
 		}
 	}
 }
