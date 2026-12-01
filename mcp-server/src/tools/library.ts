@@ -95,6 +95,13 @@ const inputSchema = z
     .strict();
 type Input = z.infer<typeof inputSchema>;
 
+const ORIENTATION = ["upsideDown", "sideways", "goingLeft"] as const;
+type OrientationKey = (typeof ORIENTATION)[number];
+
+const orientationSchema = z
+    .object({ upsideDown: z.boolean().optional(), sideways: z.boolean().optional(), goingLeft: z.boolean().optional() })
+    .strict();
+
 const expectSchema = z
     .object({
         alive: z.boolean().optional().describe("true: no death; false: the player must die"),
@@ -120,6 +127,10 @@ const expectSchema = z
             )
             .optional()
             .describe("tracked object displacement between the first and last sample"),
+        upsideDown: z.boolean().optional().describe("final player 1 gravity flipped (gravity portal/trigger, gameplay rotation ground up)"),
+        sideways: z.boolean().optional().describe("final player 1 moving vertically (gameplay rotation move up/down)"),
+        goingLeft: z.boolean().optional().describe("final player 1 moving left (Reverse, gameplay rotation move left)"),
+        ever: orientationSchema.optional().describe("orientation values that must hold in at least one sample during the run"),
     })
     .strict();
 type Expect = z.infer<typeof expectSchema>;
@@ -147,6 +158,10 @@ interface Sample {
     onGround: boolean;
     dead: boolean;
     mode: string;
+    // Absent from mods built before orientation sampling.
+    upsideDown?: boolean;
+    sideways?: boolean;
+    goingLeft?: boolean;
     items?: Record<string, number>;
     objects?: Record<string, { x: number; y: number; rotation: number; visible: boolean; opacity: number }>;
 }
@@ -258,6 +273,17 @@ export async function runPlaytest(ctx: Ctx, o: PlaytestOptions): Promise<Record<
         prev = key;
     }
 
+    // Orientation (gravity, gameplay rotation, reverse) only when it changes.
+    const orientationTimeline: Array<{ t: number } & Partial<Record<OrientationKey, boolean>>> = [];
+    prev = "";
+    for (const s of samples) {
+        if (s.upsideDown === undefined) continue;
+        const o = orientationOf(s);
+        const key = JSON.stringify(o);
+        if (key !== prev) orientationTimeline.push({ t: s.t, ...o });
+        prev = key;
+    }
+
     const objects: Record<string, unknown> = {};
     for (const [uid, label] of tracked) {
         const pts = samples.map((s) => s.objects?.[String(uid)]).filter((p): p is NonNullable<typeof p> => !!p);
@@ -283,22 +309,32 @@ export async function runPlaytest(ctx: Ctx, o: PlaytestOptions): Promise<Record<
         ...(death ? { death: { t: death.t, x: death.x, y: death.y } } : {}),
         time: result.time,
         start: first ? { x: first.x, y: first.y } : undefined,
-        final: last ? { x: last.x, y: last.y, mode: last.mode, onGround: last.onGround } : undefined,
+        final: last ? { x: last.x, y: last.y, mode: last.mode, onGround: last.onGround, ...orientationOf(last) } : undefined,
         bounds: result.bounds,
+        ...(orientationTimeline.length > 1 ? { orientation: orientationTimeline } : {}),
         ...(itemTimeline.length ? { items: itemTimeline } : {}),
         ...(Object.keys(objects).length ? { objects } : {}),
     };
     if (o.expect) out.expect = checkExpect(ctx, o.expect, result, last, objects, itemNames);
     if (o.detail === "samples") {
         const step = Math.max(1, Math.ceil(samples.length / 60));
-        out.samples = samples.filter((_, i) => i % step === 0).map((s) => [s.t, s.x, s.y, s.onGround ? 1 : 0, s.mode]);
-        out.sampleColumns = ["t", "x", "y", "onGround", "mode"];
+        const bit = (b: boolean | undefined) => (b === undefined ? null : b ? 1 : 0);
+        out.samples = samples
+            .filter((_, i) => i % step === 0)
+            .map((s) => [s.t, s.x, s.y, s.onGround ? 1 : 0, s.mode, bit(s.upsideDown), bit(s.sideways), bit(s.goingLeft)]);
+        out.sampleColumns = ["t", "x", "y", "onGround", "mode", ...ORIENTATION];
     }
     return out;
 }
 
 function round(n: number): number {
     return Math.round(n * 100) / 100;
+}
+
+function orientationOf(s: Sample): Partial<Record<OrientationKey, boolean>> {
+    const o: Partial<Record<OrientationKey, boolean>> = {};
+    for (const k of ORIENTATION) if (s[k] !== undefined) o[k] = s[k];
+    return o;
 }
 
 function checkExpect(
@@ -344,6 +380,24 @@ function checkExpect(
         if (m.spanY !== undefined) ok &&= span.y >= m.spanY - tol;
         const want = { dx: m.dx, dy: m.dy, rotated: m.rotated, spanX: m.spanX, spanY: m.spanY };
         checks.push({ check: `moved ${label} ${JSON.stringify(want)}`, ok, got: { dx: entry.dx, dy: entry.dy, span, rotation: entry.range.rotation } });
+    }
+    const oldMod = "not sampled (the mod predates orientation samples)";
+    for (const k of ORIENTATION) {
+        const want = e[k];
+        if (want === undefined) continue;
+        const got = last?.[k];
+        checks.push({ check: `${k}=${want}`, ok: got === want, got: got ?? oldMod });
+    }
+    for (const k of ORIENTATION) {
+        const want = e.ever?.[k];
+        if (want === undefined) continue;
+        const sampled = [...r.samples, ...(r.final ? [r.final] : [])].filter((s) => s[k] !== undefined);
+        const hit = sampled.find((s) => s[k] === want);
+        checks.push({
+            check: `ever ${k}=${want}`,
+            ok: !!hit,
+            got: !sampled.length ? oldMod : hit ? `at t=${hit.t}` : `never (${sampled.length} samples)`,
+        });
     }
     return { pass: checks.every((c) => c.ok), checks };
 }
@@ -433,7 +487,8 @@ export function registerLibraryTools(server: McpServer, ctx: Ctx): void {
             title: "Scripted playtest",
             description:
                 "Runs an editor playtest with timed inputs (jump/left/right, hold or tap, both players) and returns what happened: " +
-                "death (time/position), player bounds and final state, item values over time, tracked object movement, and " +
+                "death (time/position), player bounds and final state, orientation changes (upsideDown/sideways/goingLeft), " +
+                "item values over time, tracked object movement, and " +
                 "pass/fail 'expect' checks. 'from' places a temporary Start Pos (level start settings) and removes it afterwards. " +
                 "Example: {from:{x:2795,y:255}, inputs:[{at:0,hold:'right',for:1.5},{at:0.4,tap:'jump'}], items:['@keys'], " +
                 "track:['$door'], expect:{alive:true, reachX:3250}}. Needs the bridge play.* commands (mod >= 1.1).",

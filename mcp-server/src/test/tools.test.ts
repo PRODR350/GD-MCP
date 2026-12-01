@@ -10,6 +10,7 @@ import { parseObjectString, propsGet, type Props } from "../gd/objects.js";
 import { SymbolTable } from "../gd/placeholders.js";
 import { registerBuildTools } from "../tools/build.js";
 import { registerCoreTools } from "../tools/core.js";
+import { runPlaytest } from "../tools/library.js";
 
 class FakeBridge implements Transport {
     calls: Array<{ method: string; params: Record<string, unknown> }> = [];
@@ -149,4 +150,52 @@ test("gd_trigger_system spawn_loop allocates a loop group", async () => {
     const r = await call("gd_trigger_system", { system: "spawn_loop", target: 42, period: 0.5, x: 15, y: 315 });
     assert.ok(typeof r.loopGroup === "number");
     assert.ok(bridge.placed.length >= 2);
+});
+
+test("runPlaytest: orientation timeline, final state and expect checks", async () => {
+    const sample = (t: number, x: number, upsideDown: boolean, goingLeft: boolean) => ({
+        t, x, y: 15, vx: 0, vy: 0, onGround: true, dead: false, mode: "cube", upsideDown, sideways: false, goingLeft,
+    });
+    const samples = [sample(0, 0, false, false), sample(0.5, 150, true, false), sample(1, 300, false, false), sample(1.5, 250, false, true)];
+    const bridge = {
+        async call<T>(method: string): Promise<T> {
+            if (method !== "play.script") return {} as T;
+            return { reason: "duration", time: 1.5, bounds: { minX: 0, maxX: 300, minY: 15, maxY: 15 }, events: [], samples, final: samples[3] } as T;
+        },
+        async batch(): Promise<BatchItemResult[]> {
+            return [];
+        },
+    } as Transport;
+    const r = await runPlaytest({ bridge, symbols: new SymbolTable() }, {
+        detail: "samples",
+        expect: { upsideDown: false, goingLeft: true, sideways: true, ever: { upsideDown: true, sideways: true } },
+    });
+    assert.deepEqual((r.orientation as Array<{ t: number }>).map((o) => o.t), [0, 0.5, 1, 1.5]);
+    assert.deepEqual(r.final, { x: 250, y: 15, mode: "cube", onGround: true, upsideDown: false, sideways: false, goingLeft: true });
+    const checks = (r.expect as { pass: boolean; checks: Array<{ check: string; ok: boolean; got: unknown }> }).checks;
+    assert.deepEqual(
+        checks.map((c) => [c.check, c.ok]),
+        [["upsideDown=false", true], ["sideways=true", false], ["goingLeft=true", true], ["ever upsideDown=true", true], ["ever sideways=true", false]],
+    );
+    assert.equal(checks[3]!.got, "at t=0.5");
+    assert.deepEqual((r.samples as unknown[][])[1], [0.5, 150, 15, 1, "cube", 1, 0, 0]);
+    assert.deepEqual(r.sampleColumns, ["t", "x", "y", "onGround", "mode", "upsideDown", "sideways", "goingLeft"]);
+});
+
+test("runPlaytest: orientation checks fail clearly on a mod without orientation samples", async () => {
+    const old = { t: 0, x: 0, y: 15, vx: 0, vy: 0, onGround: true, dead: false, mode: "cube" };
+    const bridge = {
+        async call<T>(method: string): Promise<T> {
+            if (method !== "play.script") return {} as T;
+            return { reason: "duration", time: 1, bounds: { minX: 0, maxX: 0, minY: 15, maxY: 15 }, events: [], samples: [old], final: old } as T;
+        },
+        async batch(): Promise<BatchItemResult[]> {
+            return [];
+        },
+    } as Transport;
+    const r = await runPlaytest({ bridge, symbols: new SymbolTable() }, { expect: { upsideDown: false, ever: { goingLeft: false } } });
+    const e = r.expect as { pass: boolean; checks: Array<{ ok: boolean; got: unknown }> };
+    assert.equal(e.pass, false);
+    assert.ok(e.checks.every((c) => !c.ok && String(c.got).startsWith("not sampled")));
+    assert.equal(r.orientation, undefined);
 });

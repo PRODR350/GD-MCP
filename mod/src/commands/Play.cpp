@@ -39,7 +39,8 @@ namespace {
             {"x", round2(pos.x)}, {"y", round2(pos.y)},
             {"vx", round2(p->m_platformerXVelocity)}, {"vy", round2(p->m_yVelocity)},
             {"onGround", p->m_isOnGround}, {"dead", p->m_isDead},
-            {"upsideDown", p->m_isUpsideDown}, {"mode", modeName(p)},
+            {"upsideDown", p->m_isUpsideDown}, {"sideways", p->m_isSideways},
+            {"goingLeft", p->m_isGoingLeft}, {"mode", modeName(p)},
         };
     }
 
@@ -184,7 +185,7 @@ namespace {
 
 static CommandRegistrar s_playState(
     "play.state",
-    "Editor playtest state: playback mode, level time, player1/player2 (x, y, vx, vy, onGround, dead, mode), "
+    "Editor playtest state: playback mode, level time, player1/player2 (x, y, vx, vy, onGround, dead, upsideDown, sideways, goingLeft, mode), "
     "optional {items:[ids], timers:[ids], uids:[object uids]} live values.",
     false,
     [](json const& p) -> json {

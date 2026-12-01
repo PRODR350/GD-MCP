@@ -78,7 +78,12 @@
     "duration": 2,
     "expect": {
       "alive": true,
-      "stayBelowX": 540
+      "stayBelowX": 540,
+      "ever": {
+        "upsideDown": true
+      },
+      "upsideDown": false,
+      "goingLeft": true
     }
   },
   "verified": {
@@ -103,7 +108,7 @@
   "notes": [
     "Gameplay Rotation (2900): key 166 is the MOVE direction and 167 the GROUND direction (PlayerObject/RotateGameplayGameObject bindings); the editor labels gravity_dir/arrow_dir are swapped. Normal play = 166 right (4), 167 down (2).",
     "Gameplay Rotation and Reverse are ignored in platformer mode; the test runs from a classic start (from.platformer false).",
-    "The test verifies the Reverse (player turns back before length+90); the rotation itself is not observable from sampled positions yet (needs PlayerObject m_isUpsideDown/m_isSideways in play samples)."
+    "The test asserts the rotation from the player orientation samples: upside down inside the room (ever.upsideDown), gravity restored at the exit (final upsideDown false) and the Reverse (final goingLeft, player turns back before length+90). Needs a mod with orientation samples (sideways/goingLeft in play.script)."
   ],
   "verifiedScope": "reverse only"
 }
