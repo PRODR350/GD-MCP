@@ -188,7 +188,7 @@
   {
     "id": 18,
     "topic": "gameplay-rotation",
-    "text": "Gameplay Rotation (2900): key 166 = move direction, 167 = ground direction (bindings RotateGameplayGameObject m_moveDirection/m_groundDirection); the field labels gravity_dir/arrow_dir are swapped. Directions 1 up, 2 down, 3 left, 4 right; normal = 166:4, 167:2. 2900 and Reverse (1917) do nothing in platformer mode.",
+    "text": "Gameplay Rotation (2900): the direction comes from the trigger object's rotation/flip; at playtest start GD recomputes keys 166/167 from them, so setting gravity_dir/arrow_dir alone does nothing (unrotated = normal). Playtest-verified: flipY = ground up (upside down), rotation 180 = upside down + left, 90 = sideways + left, -90 = sideways + upside down. 166 (gravity_dir) = ground direction, 167 (arrow_dir) = move direction, 1 up 2 down 3 left 4 right (labels are right; normal = 166:2, 167:4). While sideways, triggers fire on the player's y. 2900 and Reverse (1917) do nothing in platformer mode.",
     "tags": [
       "2900",
       "1917",

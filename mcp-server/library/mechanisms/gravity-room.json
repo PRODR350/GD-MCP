@@ -44,9 +44,10 @@
       "id": 2900,
       "x": 30,
       "y": 15,
+      "flipY": true,
       "fields": {
-        "gravity_dir": 4,
-        "arrow_dir": 1
+        "gravity_dir": 1,
+        "arrow_dir": 4
       }
     },
     {
@@ -54,8 +55,8 @@
       "x": "=length - 30",
       "y": "=ceil - 15",
       "fields": {
-        "gravity_dir": 4,
-        "arrow_dir": 2
+        "gravity_dir": 2,
+        "arrow_dir": 4
       }
     },
     {
@@ -101,14 +102,30 @@
           "check": "maxX<38040",
           "ok": true,
           "got": 38010.8
+        },
+        {
+          "check": "upsideDown=false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "goingLeft=true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "ever upsideDown=true",
+          "ok": true,
+          "got": "at t=0.21"
         }
       ]
     }
   },
   "notes": [
-    "Gameplay Rotation (2900): key 166 is the MOVE direction and 167 the GROUND direction (PlayerObject/RotateGameplayGameObject bindings); the editor labels gravity_dir/arrow_dir are swapped. Normal play = 166 right (4), 167 down (2).",
+    "Gameplay Rotation (2900): the direction comes from the trigger OBJECT's rotation and flip; at playtest start GD recomputes keys 166/167 from them, so setting gravity_dir/arrow_dir alone does nothing (an unrotated trigger = normal play). Playtest-verified 2026-12-01: rotation 0 -> 166:2 167:4 (normal); flipY -> 166:1 167:4 (ground up, upside down); rotation 180 -> 166:1 167:3 (upside down + going left); rotation 90 -> 166:3 167:2 (sideways + going left); rotation -90 -> 166:4 167:1 (sideways + upside down). So 166 (gravity_dir) = GROUND direction and 167 (arrow_dir) = MOVE direction, 1 up 2 down 3 left 4 right: the editor labels are right. The fields here only mirror what GD derives.",
+    "While sideways (moving up/down), triggers fire when the player's y passes them instead of x.",
     "Gameplay Rotation and Reverse are ignored in platformer mode; the test runs from a classic start (from.platformer false).",
     "The test asserts the rotation from the player orientation samples: upside down inside the room (ever.upsideDown), gravity restored at the exit (final upsideDown false) and the Reverse (final goingLeft, player turns back before length+90). Needs a mod with orientation samples (sideways/goingLeft in play.script)."
   ],
-  "verifiedScope": "reverse only"
+  "verifiedScope": "rotation (upside down in the room, restored at the exit) + reverse"
 }
