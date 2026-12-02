@@ -14,6 +14,7 @@ import { SymbolTable } from "./gd/placeholders.js";
 import { registerBuildTools } from "./tools/build.js";
 import { registerCoreTools } from "./tools/core.js";
 import { registerLibraryTools, sessionState } from "./tools/library.js";
+import { registerSceneTools } from "./tools/scene.js";
 
 type Handler = (args: unknown) => Promise<{ content: Array<{ type: string; text?: string }>; isError?: boolean }>;
 const tools = new Map<string, { schema: z.ZodRawShape; cb: Handler }>();
@@ -40,6 +41,7 @@ async function main(): Promise<void> {
     registerCoreTools(server, ctx);
     registerBuildTools(server, ctx);
     registerLibraryTools(server, ctx);
+    registerSceneTools(server, ctx);
 
     const [name, json] = process.argv.slice(2);
     if (!name || name === "--list") {

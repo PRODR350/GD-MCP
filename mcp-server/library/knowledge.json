@@ -255,5 +255,66 @@
       "difficulty"
     ],
     "date": "2026-12-01"
+  },
+  {
+    "id": 24,
+    "topic": "exact RGB with one channel: HSV on pure red",
+    "text": "Set a channel to (255,0,0) and give each object hsv1 {h: hue (-180..180), s: saturation, v: value} of the wanted color: the game draws that RGB exactly (GD keeps 4 decimals). One channel per opacity (plus blending for glow) is enough for any number of colors; gd_scene does this automatically.",
+    "tags": [
+      "color",
+      "hsv",
+      "channel",
+      "palette"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 25,
+    "topic": "paint primitives: ids, sizes, draw order",
+    "text": "Circle 3621 (30x30 at scale 1), square 3627 (27.5x27.5), triangle 3628 (30x30, isosceles, apex up, rotation clockwise) share one sprite batch, so they interleave by zOrder. Same zLayer + zOrder = insertion order (painter's order). zOrder works at least from -950 to 950. Additive (blending) objects draw under the normal ones of the same zLayer: put glow on its own zLayer. GD culls objects by their center, keep pieces under ~240 units.",
+    "tags": [
+      "deco",
+      "zOrder",
+      "zLayer",
+      "culling",
+      "blending"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 26,
+    "topic": "camera-locked Move = parallax depth",
+    "text": "Move trigger (901) with lock to camera X/Y (141/142) and mod X/Y (143/144) = f moves its group by f x the camera travel since activation (duration 9999). Depth z (1 = gameplay plane) is f = 1 - 1/z: z 2 moves at half speed on screen, z 20 is almost a static sky, f < 0 (z < 1) is foreground faster than the player. A design point D seen at camera c is placed at D - f (c - c0). gd_scene builds 512 such slices.",
+    "tags": [
+      "parallax",
+      "3d",
+      "move",
+      "camera",
+      "depth"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 27,
+    "topic": "platformer camera vs trigger activation",
+    "text": "Measured (walking right, editor playtest): the platformer camera trails the player by ~40 units at full speed and catches up when the player stops; triggers fire when the player reaches their x, the camera being ~65 units behind (gd_scene lag -65). Starting from a start position after the trigger x skips it. Probe with play.state + camera.get during a playtest to calibrate.",
+    "tags": [
+      "camera",
+      "platformer",
+      "trigger",
+      "calibration"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 28,
+    "topic": "text objects keep ~390 characters",
+    "text": "A text object (914) keeps only about 390 characters of text: longer data (scene configs...) must be split over several text objects.",
+    "tags": [
+      "text",
+      "limits",
+      "storage"
+    ],
+    "date": "2026-12-01"
   }
 ]

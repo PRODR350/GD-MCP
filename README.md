@@ -5,7 +5,7 @@ Two parts:
 | Part | What it does |
 | --- | --- |
 | [`mod/`](mod) — **GD MCP Bridge** (Geode mod) | Runs inside Geometry Dash (Geode 6.1, GD 2.2091, Windows / macOS / Android / iOS). Exposes the open level editor as a local JSON-RPC bridge on `127.0.0.1:47821`: objects, triggers, groups, colors, level settings, camera, undo, playtest, screenshots. |
-| [`mcp-server/`](mcp-server) — **gd-mcp** (Node MCP server) | Gives Claude Code 20 tools on top of the bridge: object CRUD with named trigger fields, symbolic ids (`$door`, `@coins`), precise 2D vector drawing, a real 3D renderer (shaded meshes, perspective / isometric cameras, animated flip-books), trigger systems, screenshots Claude can look at, level-string import/export. |
+| [`mcp-server/`](mcp-server) — **gd-mcp** (Node MCP server) | Gives Claude Code 23 tools on top of the bridge: object CRUD with named trigger fields, symbolic ids (`$door`, `@coins`), precise 2D vector drawing, a real 3D renderer (shaded meshes, perspective / isometric cameras, animated flip-books), 2.5D parallax scenes on hundreds of depth slices with image-to-deco painting, trigger systems, screenshots Claude can look at, level-string import/export. |
 
 ```
 Claude Code ──stdio──> gd-mcp (Node) ──HTTP 127.0.0.1:47821──> GD MCP Bridge (Geode mod) ──> level editor
@@ -59,7 +59,7 @@ Server environment: `GD_MCP_HOST` (127.0.0.1), `GD_MCP_PORT` (47821), `GD_MCP_TO
 See [docs/tools.md](docs/tools.md) for every tool, the coordinate conventions and recipes. Short list:
 
 * **Look**: `gd_status`, `gd_level` (info/settings/list/open/create), `gd_get_objects` (filters + stats), `gd_screenshot` (PNG returned to Claude), `gd_camera`, `gd_reference` (object ids, trigger fields, enums, colors, units).
-* **Build**: `gd_add_objects`, `gd_draw`, `gd_build_3d`, `gd_trigger_system`, `gd_colors`, `gd_level` set_settings, `gd_level_string` import.
+* **Build**: `gd_add_objects`, `gd_draw`, `gd_build_3d`, `gd_scene` (parallax depth slices, pictures painted into deco, procedural 3D forests), `gd_trigger_system`, `gd_colors`, `gd_level` set_settings, `gd_level_string` import.
 * **Change**: `gd_edit_objects`, `gd_transform_objects` (move/rotate/scale around pivots), `gd_delete_objects`, `gd_selection`, `gd_editor` (undo/redo/save/playtest).
 * **Test and reuse**: `gd_playtest` (scripted runs with pass/fail checks), `gd_mechanisms` (library of playtest-verified trigger systems in `mcp-server/library`, placed with parameters and wired together). Every tool also runs from the shell: `node mcp-server/dist/cli.js <tool> '<json>'`.
 * **Low level**: `gd_batch` (many bridge calls in one game frame), `gd_rpc`, `gd_free_ids`, `gd_level_string` export.
