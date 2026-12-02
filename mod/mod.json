@@ -8,7 +8,7 @@
 	},
 	"id": "prodr.gd-mcp",
 	"name": "GD MCP Bridge",
-	"version": "v1.0.3",
+	"version": "v1.0.4",
 	"developer": "PRODR",
 	"description": "Lets Claude (or any MCP client) build levels live in the editor through a local JSON-RPC bridge.",
 	"tags": ["editor", "utility", "developer"],
@@ -85,6 +85,18 @@
 			"default": 9997,
 			"min": 0,
 			"max": 9997,
+			"control": {
+				"slider": false,
+				"arrows": false
+			}
+		},
+		"save-item": {
+			"type": "int",
+			"name": "Level save item",
+			"description": "GD forgets a level's persistent items and timers (<cy>Item Persistence</c> trigger) when you leave it. A level that sets this item above 0 gets them saved when you leave and restored the next time you play it (not in editor playtests). <cr>0</c> = off.",
+			"default": 9996,
+			"min": 0,
+			"max": 9999,
 			"control": {
 				"slider": false,
 				"arrows": false
