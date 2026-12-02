@@ -1,0 +1,198 @@
+{
+  "source": "builtin",
+  "name": "keyframe-drone",
+  "title": "Keyframe path drone",
+  "description": "A drone flies a closed 4-point path (Keyframe objects in $path, order 1..4) driven by a Keyframe Animation trigger that is re-spawned every lap. Size and lap time are params. Anchor = path center, ground top.",
+  "category": "motion",
+  "tags": [
+    "keyframe",
+    "path",
+    "animation",
+    "loop",
+    "drone"
+  ],
+  "params": {
+    "w": {
+      "default": 240
+    },
+    "h": {
+      "default": 90
+    },
+    "cy": {
+      "default": 150
+    },
+    "lap": {
+      "default": 2.4,
+      "min": 0.4,
+      "max": 30
+    },
+    "startDx": {
+      "default": -600
+    }
+  },
+  "let": {
+    "seg": "lap / 4"
+  },
+  "ports": {
+    "drone": {
+      "symbol": "$kdrone"
+    },
+    "start": {
+      "symbol": "$klap"
+    }
+  },
+  "objects": [
+    {
+      "id": 1888,
+      "x": "=-w / 2",
+      "y": "=cy - h / 2",
+      "groups": [
+        "$kdrone"
+      ],
+      "color1": "%gold",
+      "zLayer": "T1"
+    },
+    {
+      "id": 3032,
+      "x": "=-1 * w / 2",
+      "y": "=cy + -1 * h / 2",
+      "groups": [
+        "$path"
+      ],
+      "fields": {
+        "anim_id": "$path",
+        "order_index": 1,
+        "duration": "=seg",
+        "close_loop": 0
+      }
+    },
+    {
+      "id": 3032,
+      "x": "=1 * w / 2",
+      "y": "=cy + -1 * h / 2",
+      "groups": [
+        "$path"
+      ],
+      "fields": {
+        "anim_id": "$path",
+        "order_index": 2,
+        "duration": "=seg",
+        "close_loop": 0
+      }
+    },
+    {
+      "id": 3032,
+      "x": "=1 * w / 2",
+      "y": "=cy + 1 * h / 2",
+      "groups": [
+        "$path"
+      ],
+      "fields": {
+        "anim_id": "$path",
+        "order_index": 3,
+        "duration": "=seg",
+        "close_loop": 0
+      }
+    },
+    {
+      "id": 3032,
+      "x": "=-1 * w / 2",
+      "y": "=cy + 1 * h / 2",
+      "groups": [
+        "$path"
+      ],
+      "fields": {
+        "anim_id": "$path",
+        "order_index": 4,
+        "duration": "=seg",
+        "close_loop": 1
+      }
+    },
+    {
+      "id": 1268,
+      "x": "=startDx",
+      "y": 15,
+      "fields": {
+        "target_group": "$klap"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 3033,
+      "x": 0,
+      "y": "=cy + h",
+      "groups": [
+        "$klap"
+      ],
+      "fields": {
+        "target_group": "$kdrone",
+        "animation_group_id": "$path"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1268,
+      "x": 30,
+      "y": "=cy + h",
+      "groups": [
+        "$klap"
+      ],
+      "fields": {
+        "target_group": "$klap",
+        "delay": "=lap"
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -300,
+      "dy": 15
+    },
+    "duration": 3,
+    "track": [
+      "$kdrone"
+    ],
+    "expect": {
+      "alive": true,
+      "moved": [
+        {
+          "group": "$kdrone",
+          "spanX": 150,
+          "spanY": 60
+        }
+      ]
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "moved group $keyframe_drone2.kdrone {\"spanX\":150,\"spanY\":60}",
+          "ok": true,
+          "got": {
+            "dx": -120,
+            "dy": 36.37,
+            "span": {
+              "x": 240,
+              "y": 90
+            },
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

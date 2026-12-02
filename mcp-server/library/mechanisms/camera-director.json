@@ -1,0 +1,237 @@
+{
+  "source": "builtin",
+  "name": "camera-director",
+  "title": "Camera director zone",
+  "description": "Entering the zone zooms out, tilts and offsets the camera, frames a focus point with a Static Camera for 'hold' seconds, then restores everything; Edge Camera locks the left edge during the zone and Gameplay Offset nudges the player framing. Anchor = zone start, ground top.",
+  "category": "camera",
+  "tags": [
+    "camera",
+    "zoom",
+    "static",
+    "offset",
+    "rotate",
+    "edge",
+    "mode"
+  ],
+  "params": {
+    "length": {
+      "default": 900
+    },
+    "zoom": {
+      "default": 0.8,
+      "min": 0.4,
+      "max": 3
+    },
+    "tilt": {
+      "default": 6
+    },
+    "hold": {
+      "default": 1.2
+    }
+  },
+  "ports": {
+    "focus": {
+      "symbol": "$focus"
+    }
+  },
+  "objects": [
+    {
+      "id": 1913,
+      "x": 0,
+      "y": 15,
+      "fields": {
+        "zoom": "=zoom",
+        "time": 0.8,
+        "easing": 1
+      }
+    },
+    {
+      "id": 2015,
+      "x": 0,
+      "y": 45,
+      "fields": {
+        "degrees": "=tilt",
+        "move_time": 0.8,
+        "easing": 1
+      }
+    },
+    {
+      "id": 1916,
+      "x": 0,
+      "y": 75,
+      "fields": {
+        "offset_x": 60,
+        "offset_y": 30,
+        "move_time": 0.8,
+        "easing": 1
+      }
+    },
+    {
+      "id": 2901,
+      "x": 0,
+      "y": 105,
+      "fields": {
+        "offset_x": -40,
+        "offset_y": 0
+      }
+    },
+    {
+      "id": 2925,
+      "x": 0,
+      "y": 135,
+      "fields": {
+        "edit_camera_settings": 1,
+        "camera_easing": 10,
+        "padding": 0.5
+      }
+    },
+    {
+      "id": 2062,
+      "x": 30,
+      "y": 15,
+      "fields": {
+        "target_group": "$edge",
+        "edge": 1
+      }
+    },
+    {
+      "id": 1,
+      "x": 30,
+      "y": 300,
+      "groups": [
+        "$edge"
+      ],
+      "noTouch": true,
+      "hidden": true
+    },
+    {
+      "id": 1888,
+      "x": "=length / 2",
+      "y": 180,
+      "groups": [
+        "$focus"
+      ],
+      "color1": "%gold"
+    },
+    {
+      "id": 1914,
+      "x": "=length / 3",
+      "y": 15,
+      "fields": {
+        "target_group": "$focus",
+        "duration": 0.6,
+        "easing": 1
+      }
+    },
+    {
+      "id": 1268,
+      "x": "=length / 3",
+      "y": 45,
+      "fields": {
+        "target_group": "$unfocus",
+        "delay": "=hold"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1914,
+      "x": "=length / 3",
+      "y": 210,
+      "groups": [
+        "$unfocus"
+      ],
+      "fields": {
+        "exit_static": 1,
+        "duration": 0.6,
+        "easing": 1
+      }
+    },
+    {
+      "id": 1913,
+      "x": "=length",
+      "y": 15,
+      "fields": {
+        "zoom": 1,
+        "time": 0.8,
+        "easing": 1
+      }
+    },
+    {
+      "id": 2015,
+      "x": "=length",
+      "y": 45,
+      "fields": {
+        "degrees": 0,
+        "move_time": 0.8,
+        "easing": 1
+      }
+    },
+    {
+      "id": 1916,
+      "x": "=length",
+      "y": 75,
+      "fields": {
+        "offset_x": 0,
+        "offset_y": 0,
+        "move_time": 0.8,
+        "easing": 1
+      }
+    },
+    {
+      "id": 2901,
+      "x": "=length",
+      "y": 105,
+      "fields": {
+        "offset_x": 0,
+        "offset_y": 0
+      }
+    },
+    {
+      "id": 2062,
+      "x": "=length",
+      "y": 135,
+      "fields": {
+        "target_group": 0,
+        "edge": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -90,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 4
+      }
+    ],
+    "duration": 4,
+    "expect": {
+      "alive": true,
+      "reachX": 900
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=20900",
+          "ok": true,
+          "got": 21126.22
+        }
+      ]
+    }
+  }
+}

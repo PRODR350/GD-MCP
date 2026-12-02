@@ -247,6 +247,9 @@ static CommandRegistrar s_screenshot(
             auto scene = director->getRunningScene();
             auto win = director->getWinSize();
             float csf = director->getContentScaleFactor();
+            // The rendered frame, read before restore() puts the user's camera back.
+            float shotScale = keep->m_objectLayer->getScale();
+            auto shotPos = keep->m_objectLayer->getPosition();
             int height = static_cast<int>(std::lround(width * win.height / win.width));
             int texW = std::max(1, static_cast<int>(std::lround(width / csf)));
             int texH = std::max(1, static_cast<int>(std::lround(height / csf)));
@@ -285,7 +288,9 @@ static CommandRegistrar s_screenshot(
                 {"format", "rgba8"},
                 {"data", std::move(data)},
                 {"view", {
-                    {"zoom", objLayer->getScale()},
+                    {"zoom", shotScale},
+                    {"x1", -shotPos.x / shotScale}, {"y1", -shotPos.y / shotScale - kGroundOffset},
+                    {"x2", (win.width - shotPos.x) / shotScale}, {"y2", (win.height - shotPos.y) / shotScale - kGroundOffset},
                 }},
             });
         });

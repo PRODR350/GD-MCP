@@ -1,0 +1,430 @@
+{
+  "source": "builtin",
+  "name": "beat-sequencer",
+  "title": "Beat sequencer light show",
+  "description": "A clock spawns $tick every 'beat' seconds. Each tick advances a Sequence (3 lamps light in order), rolls a Random (left/right spark) and an Advanced Random (3 weighted colors), and bumps @beats. Touching the end sensor runs Stop on the clock. Anchor = first lamp, ground top.",
+  "category": "fx",
+  "tags": [
+    "sequence",
+    "random",
+    "advanced-random",
+    "stop",
+    "pulse",
+    "loop",
+    "music"
+  ],
+  "params": {
+    "beat": {
+      "default": 0.4,
+      "min": 0.05,
+      "max": 5,
+      "desc": "seconds per beat"
+    },
+    "gap": {
+      "default": 90,
+      "desc": "lamp spacing"
+    },
+    "startDx": {
+      "default": -600
+    },
+    "endDx": {
+      "default": 600
+    }
+  },
+  "ports": {
+    "tick": {
+      "symbol": "$tick"
+    },
+    "stop": {
+      "symbol": "$halt"
+    },
+    "beats": {
+      "symbol": "@beats"
+    }
+  },
+  "objects": [
+    {
+      "id": 1888,
+      "x": "=0 * gap",
+      "y": 150,
+      "groups": [
+        "$lamp0"
+      ],
+      "color1": "%glow",
+      "zLayer": "B1"
+    },
+    {
+      "id": 1888,
+      "x": "=1 * gap",
+      "y": 150,
+      "groups": [
+        "$lamp1"
+      ],
+      "color1": "%glow",
+      "zLayer": "B1"
+    },
+    {
+      "id": 1888,
+      "x": "=2 * gap",
+      "y": 150,
+      "groups": [
+        "$lamp2"
+      ],
+      "color1": "%glow",
+      "zLayer": "B1"
+    },
+    {
+      "id": 1886,
+      "x": -60,
+      "y": 210,
+      "groups": [
+        "$sparkL"
+      ],
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 1886,
+      "x": "=2 * gap + 60",
+      "y": 210,
+      "groups": [
+        "$sparkR"
+      ],
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 1268,
+      "x": "=startDx",
+      "y": 15,
+      "fields": {
+        "target_group": "$tick"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1268,
+      "x": 0,
+      "y": 270,
+      "groups": [
+        "$tick"
+      ],
+      "fields": {
+        "target_group": "$tick",
+        "delay": "=beat"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 3607,
+      "x": 30,
+      "y": 270,
+      "groups": [
+        "$tick"
+      ],
+      "fields": {
+        "sequence": [
+          "$s0",
+          1,
+          "$s1",
+          1,
+          "$s2",
+          1
+        ],
+        "mode": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1912,
+      "x": 60,
+      "y": 270,
+      "groups": [
+        "$tick"
+      ],
+      "fields": {
+        "chance": 50,
+        "group_id_1": "$rl",
+        "group_id_2": "$rr"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 2068,
+      "x": 90,
+      "y": 270,
+      "groups": [
+        "$tick"
+      ],
+      "fields": {
+        "list": [
+          "$c0",
+          50,
+          "$c1",
+          30,
+          "$c2",
+          20
+        ]
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1817,
+      "x": 120,
+      "y": 270,
+      "groups": [
+        "$tick"
+      ],
+      "fields": {
+        "item_id": "@beats",
+        "count": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": "=0 * gap",
+      "y": 300,
+      "groups": [
+        "$s0"
+      ],
+      "fields": {
+        "target_id": "$lamp0",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": "=beat * 0.3",
+        "fade_out": "=beat * 0.6"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": "=1 * gap",
+      "y": 300,
+      "groups": [
+        "$s1"
+      ],
+      "fields": {
+        "target_id": "$lamp1",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": "=beat * 0.3",
+        "fade_out": "=beat * 0.6"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": "=2 * gap",
+      "y": 300,
+      "groups": [
+        "$s2"
+      ],
+      "fields": {
+        "target_id": "$lamp2",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": "=beat * 0.3",
+        "fade_out": "=beat * 0.6"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": 0,
+      "y": 330,
+      "groups": [
+        "$rl"
+      ],
+      "fields": {
+        "target_id": "$sparkL",
+        "target_type": 1,
+        "red": 255,
+        "green": 220,
+        "blue": 80,
+        "fade_in": 0,
+        "hold": 0.05,
+        "fade_out": "=beat"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": 30,
+      "y": 330,
+      "groups": [
+        "$rr"
+      ],
+      "fields": {
+        "target_id": "$sparkR",
+        "target_type": 1,
+        "red": 255,
+        "green": 220,
+        "blue": 80,
+        "fade_in": 0,
+        "hold": 0.05,
+        "fade_out": "=beat"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": "=60",
+      "y": 330,
+      "groups": [
+        "$c0"
+      ],
+      "fields": {
+        "target_id": "%glow",
+        "target_type": 0,
+        "red": 255,
+        "green": 60,
+        "blue": 160,
+        "fade_in": 0.05,
+        "hold": 0,
+        "fade_out": "=beat"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": "=90",
+      "y": 330,
+      "groups": [
+        "$c1"
+      ],
+      "fields": {
+        "target_id": "%glow",
+        "target_type": 0,
+        "red": 60,
+        "green": 200,
+        "blue": 255,
+        "fade_in": 0.05,
+        "hold": 0,
+        "fade_out": "=beat"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": "=120",
+      "y": 330,
+      "groups": [
+        "$c2"
+      ],
+      "fields": {
+        "target_id": "%glow",
+        "target_type": 0,
+        "red": 160,
+        "green": 255,
+        "blue": 120,
+        "fade_in": 0.05,
+        "hold": 0,
+        "fade_out": "=beat"
+      }
+    },
+    {
+      "id": 1268,
+      "x": "=endDx",
+      "y": 15,
+      "touchTriggered": true,
+      "fields": {
+        "target_group": "$halt"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1616,
+      "x": "=endDx",
+      "y": 270,
+      "groups": [
+        "$halt"
+      ],
+      "fields": {
+        "target_group": "$tick",
+        "stop_pause_resume": 0
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1817,
+      "x": "=endDx + 30",
+      "y": 270,
+      "groups": [
+        "$halt"
+      ],
+      "fields": {
+        "item_id": "@halted",
+        "count": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": 0,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 3
+      }
+    ],
+    "duration": 3.5,
+    "items": [
+      "@beats",
+      "@halted"
+    ],
+    "expect": {
+      "alive": true,
+      "items": {
+        "@halted": 1
+      }
+    }
+  },
+  "notes": [
+    "Pulse target_type 0 = color channel (target_id is the channel), 1 = group."
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "item @beat_sequencer1.halted==1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    }
+  }
+}

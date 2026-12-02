@@ -1,0 +1,233 @@
+{
+  "name": "timed-run",
+  "title": "Timed run with HUD timer",
+  "description": "Crossing the start line starts timer @t (Time trigger) and pins a timer label to the screen (UI trigger). A Time Event fires at 'warnAt' seconds (red flash + @warned). Touching the finish line stops the timer (Time Control) and sets @done. Anchor = start line, ground top.",
+  "category": "challenge",
+  "tags": [
+    "timer",
+    "time",
+    "time-event",
+    "time-control",
+    "ui",
+    "hud"
+  ],
+  "params": {
+    "length": {
+      "default": 600,
+      "desc": "distance start -> finish"
+    },
+    "warnAt": {
+      "default": 1,
+      "desc": "seconds before the warning event"
+    }
+  },
+  "ports": {
+    "warn": {
+      "symbol": "$warn",
+      "desc": "spawned at warnAt seconds"
+    },
+    "finish": {
+      "symbol": "$finish",
+      "desc": "spawned when the finish line is touched"
+    },
+    "timer": {
+      "symbol": "@t"
+    }
+  },
+  "objects": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": "=15 + i * 30",
+      "noTouch": true,
+      "scaleX": 0.15,
+      "color1": "%cyanglow",
+      "repeat": {
+        "var": "i",
+        "count": 4
+      }
+    },
+    {
+      "id": 1,
+      "x": "=length",
+      "y": "=15 + i * 30",
+      "noTouch": true,
+      "scaleX": 0.15,
+      "color1": "%gold",
+      "repeat": {
+        "var": "i",
+        "count": 4
+      }
+    },
+    {
+      "id": 3614,
+      "x": 0,
+      "y": 150,
+      "fields": {
+        "item_id": "@t",
+        "start_time": 0,
+        "time_mod": 1
+      }
+    },
+    {
+      "id": 1615,
+      "x": 0,
+      "y": 180,
+      "groups": [
+        "$hud"
+      ],
+      "fields": {
+        "item_id": "@t",
+        "time_counter": 1
+      }
+    },
+    {
+      "id": 3613,
+      "x": 30,
+      "y": 150,
+      "fields": {
+        "group_id": "$hud",
+        "ui_target": "$hud",
+        "xref_pos": 3,
+        "yref_pos": 8,
+        "xref_relative": 0,
+        "yref_relative": 0
+      }
+    },
+    {
+      "id": 3615,
+      "x": 60,
+      "y": 150,
+      "fields": {
+        "item_id": "@t",
+        "target_time": "=warnAt",
+        "target_id": "$warn"
+      }
+    },
+    {
+      "id": 1006,
+      "x": 90,
+      "y": 150,
+      "spawnTriggered": true,
+      "groups": [
+        "$warn"
+      ],
+      "fields": {
+        "target_id": "$hud",
+        "target_type": 1,
+        "red": 255,
+        "green": 40,
+        "blue": 80,
+        "fade_in": 0,
+        "hold": 0.2,
+        "fade_out": 0.4
+      }
+    },
+    {
+      "id": 1817,
+      "x": 120,
+      "y": 150,
+      "spawnTriggered": true,
+      "groups": [
+        "$warn"
+      ],
+      "fields": {
+        "item_id": "@warned",
+        "count": 1,
+        "modifier": 1
+      }
+    },
+    {
+      "id": 1268,
+      "x": "=length",
+      "y": 15,
+      "touchTriggered": true,
+      "fields": {
+        "target_group": "$finish"
+      }
+    },
+    {
+      "id": 3617,
+      "x": "=length",
+      "y": 150,
+      "spawnTriggered": true,
+      "groups": [
+        "$finish"
+      ],
+      "fields": {
+        "item_id": "@t",
+        "start_stop": 1
+      }
+    },
+    {
+      "id": 1817,
+      "x": "=length + 30",
+      "y": 150,
+      "spawnTriggered": true,
+      "groups": [
+        "$finish"
+      ],
+      "fields": {
+        "item_id": "@done",
+        "count": 1,
+        "modifier": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -60,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 3.2
+      }
+    ],
+    "duration": 3.2,
+    "items": [
+      "@warned",
+      "@done"
+    ],
+    "expect": {
+      "alive": true,
+      "reachX": 630,
+      "items": {
+        "@warned": 1,
+        "@done": 1
+      }
+    }
+  },
+  "source": "builtin",
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=41130",
+          "ok": true,
+          "got": 41407.12
+        },
+        {
+          "check": "item @timed_run2.warned==1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "item @timed_run2.done==1",
+          "ok": true,
+          "got": 1
+        }
+      ]
+    }
+  }
+}

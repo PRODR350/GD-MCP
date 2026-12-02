@@ -8,10 +8,16 @@
 	},
 	"id": "prodr.gd-mcp",
 	"name": "GD MCP Bridge",
-	"version": "v1.0.1",
+	"version": "v1.0.4",
 	"developer": "PRODR",
 	"description": "Lets Claude (or any MCP client) build levels live in the editor through a local JSON-RPC bridge.",
 	"tags": ["editor", "utility", "developer"],
+	"dependencies": {
+		"dankmeme.globed2": {
+			"version": ">=v2.0.1",
+			"required": false
+		}
+	},
 	"links": {
 		"source": "https://github.com/PRODR350/GD-MCP"
 	},
@@ -59,6 +65,42 @@
 			"default": 60,
 			"min": 5,
 			"max": 600
+		},
+		"down-group": {
+			"type": "int",
+			"name": "Down key group",
+			"description": "GD has no Down input. While playing (and in editor playtests), <cy>Down arrow</c> or <cy>S</c> spawns this group so levels can react to a 4th direction. <cr>0</c> = off.",
+			"default": 9999,
+			"min": 0,
+			"max": 9999,
+			"control": {
+				"slider": false,
+				"arrows": false
+			}
+		},
+		"skin-items": {
+			"type": "int",
+			"name": "Skin color items",
+			"description": "With <cy>Globed</c>, a level can recolor the icon other players see (its own skins). Items <cy>N</c>, <cy>N+1</c>, <cy>N+2</c> hold the main, secondary and glow colors as 0xRRGGBB (closest player color is used); 0 keeps your color, a negative glow turns glow off. Your saved icon is never changed. <cr>0</c> = off.",
+			"default": 9997,
+			"min": 0,
+			"max": 9997,
+			"control": {
+				"slider": false,
+				"arrows": false
+			}
+		},
+		"save-item": {
+			"type": "int",
+			"name": "Level save item",
+			"description": "GD forgets a level's persistent items and timers (<cy>Item Persistence</c> trigger) when you leave it. A level that sets this item above 0 gets them saved when you leave and restored the next time you play it (not in editor playtests). <cr>0</c> = off.",
+			"default": 9996,
+			"min": 0,
+			"max": 9999,
+			"control": {
+				"slider": false,
+				"arrows": false
+			}
 		}
 	}
 }

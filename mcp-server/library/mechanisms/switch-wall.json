@@ -1,0 +1,174 @@
+{
+  "source": "builtin",
+  "name": "switch-wall",
+  "title": "Floor switch + hold-to-reveal hint",
+  "description": "A wall too high to jump blocks the way. Stepping on the floor switch fires a touch Toggle that turns the wall group off (no collision, invisible) and pulses the switch. A Touch trigger arms 'hold jump to reveal': while jump is held, the hint arrows are on; releasing hides them. Anchor = wall bottom, ground top.",
+  "category": "gate",
+  "tags": [
+    "toggle",
+    "touch-trigger",
+    "hold",
+    "switch",
+    "wall"
+  ],
+  "params": {
+    "height": {
+      "default": 4,
+      "min": 3,
+      "max": 12
+    },
+    "switchDx": {
+      "default": -90
+    },
+    "hintDx": {
+      "default": -240
+    }
+  },
+  "ports": {
+    "wall": {
+      "symbol": "$wall"
+    },
+    "hint": {
+      "symbol": "$hint"
+    }
+  },
+  "objects": [
+    {
+      "id": 1,
+      "x": 15,
+      "y": "=15 + i * 30",
+      "groups": [
+        "$wall"
+      ],
+      "color1": "%door",
+      "repeat": {
+        "var": "i",
+        "count": "height"
+      }
+    },
+    {
+      "id": 1,
+      "x": "=switchDx",
+      "y": 3,
+      "scaleX": 0.8,
+      "scaleY": 0.2,
+      "noTouch": true,
+      "groups": [
+        "$switch"
+      ],
+      "color1": "%gold"
+    },
+    {
+      "id": 1049,
+      "x": "=switchDx",
+      "y": 15,
+      "touchTriggered": true,
+      "fields": {
+        "target_group": "$wall",
+        "activate_group": 0
+      }
+    },
+    {
+      "id": 1006,
+      "x": "=switchDx",
+      "y": 45,
+      "touchTriggered": true,
+      "fields": {
+        "target_id": "$switch",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": 0.1,
+        "fade_out": 0.5
+      }
+    },
+    {
+      "id": 1887,
+      "x": "=hintDx + 60 + 0 * 45",
+      "y": 105,
+      "groups": [
+        "$hint"
+      ],
+      "noTouch": true,
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 1887,
+      "x": "=hintDx + 60 + 1 * 45",
+      "y": 105,
+      "groups": [
+        "$hint"
+      ],
+      "noTouch": true,
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 1887,
+      "x": "=hintDx + 60 + 2 * 45",
+      "y": 105,
+      "groups": [
+        "$hint"
+      ],
+      "noTouch": true,
+      "color1": "%cyanglow"
+    },
+    {
+      "id": 1049,
+      "x": "=hintDx",
+      "y": 15,
+      "fields": {
+        "target_group": "$hint",
+        "activate_group": 0
+      }
+    },
+    {
+      "id": 1595,
+      "x": "=hintDx",
+      "y": 45,
+      "fields": {
+        "target_group": "$hint",
+        "hold_mode": 1,
+        "toggle_on_off": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -180,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 2
+      }
+    ],
+    "duration": 2,
+    "expect": {
+      "alive": true,
+      "reachX": 150
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=34150",
+          "ok": true,
+          "got": 34413.46
+        }
+      ]
+    }
+  }
+}

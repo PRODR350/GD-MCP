@@ -1,0 +1,224 @@
+{
+  "source": "builtin",
+  "name": "saw-arm",
+  "title": "Rotating saw arm",
+  "description": "A chain of saws orbits a glowing hub forever (Rotate around $hub, re-spawned every turn). The hub breathes with a Scale pulse. Anchor = hub center at ground top.",
+  "category": "hazard",
+  "tags": [
+    "rotate",
+    "saw",
+    "loop",
+    "scale",
+    "hazard"
+  ],
+  "params": {
+    "saws": {
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "desc": "saws on the arm"
+    },
+    "spacing": {
+      "default": 45,
+      "desc": "distance between saws"
+    },
+    "hubY": {
+      "default": 120,
+      "desc": "hub height above the ground"
+    },
+    "period": {
+      "default": 3,
+      "min": 0.2,
+      "max": 30,
+      "desc": "seconds per turn"
+    },
+    "clockwise": {
+      "default": 1,
+      "min": 0,
+      "max": 1
+    },
+    "startDx": {
+      "default": -600
+    }
+  },
+  "ports": {
+    "hub": {
+      "symbol": "$hub"
+    },
+    "arm": {
+      "symbol": "$arm"
+    },
+    "start": {
+      "symbol": "$spin"
+    }
+  },
+  "objects": [
+    {
+      "id": 1888,
+      "x": 0,
+      "y": "=hubY",
+      "groups": [
+        "$hub"
+      ],
+      "color1": "%glow",
+      "zLayer": "T1"
+    },
+    {
+      "id": 1707,
+      "x": "=(i + 1) * spacing",
+      "y": "=hubY",
+      "groups": [
+        "$arm"
+      ],
+      "color1": "%hazard",
+      "repeat": {
+        "var": "i",
+        "count": "saws"
+      }
+    },
+    {
+      "id": 1887,
+      "x": "=(i + 0.5) * spacing",
+      "y": "=hubY",
+      "groups": [
+        "$arm"
+      ],
+      "color1": "%glow",
+      "noTouch": true,
+      "scale": 0.6,
+      "repeat": {
+        "var": "i",
+        "count": "saws"
+      }
+    },
+    {
+      "id": 1268,
+      "x": "=startDx",
+      "y": 15,
+      "fields": {
+        "target_group": "$spin"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1346,
+      "x": -15,
+      "y": "=hubY + 90",
+      "groups": [
+        "$spin"
+      ],
+      "fields": {
+        "target_group": "$arm",
+        "center_group": "$hub",
+        "degrees": "=clockwise ? 360 : -360",
+        "duration": "=period",
+        "easing": 0
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 2067,
+      "x": 15,
+      "y": "=hubY + 90",
+      "groups": [
+        "$spin"
+      ],
+      "fields": {
+        "target_group": "$hub",
+        "center_group": "$hub",
+        "scale_trigger_scale_x": 1.25,
+        "scale_trigger_scale_y": 1.25,
+        "duration": "=period / 2",
+        "easing": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 2067,
+      "x": 15,
+      "y": "=hubY + 120",
+      "groups": [
+        "$spin"
+      ],
+      "fields": {
+        "target_group": "$hub",
+        "center_group": "$hub",
+        "scale_trigger_scale_x": 1.25,
+        "scale_trigger_scale_y": 1.25,
+        "div_x": 1,
+        "div_y": 1,
+        "duration": "=period / 2",
+        "easing": 1
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1268,
+      "x": 45,
+      "y": "=hubY + 90",
+      "groups": [
+        "$spin"
+      ],
+      "fields": {
+        "target_group": "$spin",
+        "delay": "=period"
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -300,
+      "dy": 15
+    },
+    "duration": 2,
+    "track": [
+      "$arm"
+    ],
+    "expect": {
+      "alive": true,
+      "moved": [
+        {
+          "group": "$arm",
+          "spanY": 40
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Scale trigger with div_x/div_y = 1 divides by the factor, so a pair (x1.25 then /1.25) breathes without drifting."
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "moved group $saw_arm1.arm {\"spanY\":40}",
+          "ok": true,
+          "got": {
+            "dx": 61.8,
+            "dy": 52.72,
+            "span": {
+              "x": 88.29999999999927,
+              "y": 86.04999999999998
+            },
+            "rotation": [
+              114.03,
+              345.03
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

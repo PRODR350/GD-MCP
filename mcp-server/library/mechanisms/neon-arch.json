@@ -1,0 +1,362 @@
+{
+  "source": "builtin",
+  "name": "neon-arch",
+  "title": "Neon arch gate (decoration + pass flash)",
+  "description": "A section gate: two dark pillars with lit edges, a top beam with a magenta core and a scanner bar that sweeps up and down forever. When the player walks through, the arch flashes white and the camera gives a tiny shake. Anchor = arch center, ground top.",
+  "category": "deco",
+  "tags": [
+    "deco",
+    "gate",
+    "arch",
+    "neon",
+    "micro-interaction",
+    "scanner"
+  ],
+  "params": {
+    "w": {
+      "default": 150,
+      "min": 60,
+      "max": 600
+    },
+    "h": {
+      "default": 210,
+      "min": 90,
+      "max": 600
+    },
+    "sweep": {
+      "default": 1.2,
+      "min": 0.2,
+      "max": 10
+    }
+  },
+  "ports": {
+    "arch": {
+      "symbol": "$arch"
+    },
+    "pass": {
+      "symbol": "$pass"
+    }
+  },
+  "objects": [
+    {
+      "id": 211,
+      "x": "=-1 * (w / 2 + 15)",
+      "y": "=h / 2",
+      "scaleX": 1,
+      "scaleY": "=h / 30",
+      "color1": "%labdark",
+      "zLayer": "B2",
+      "groups": [
+        "$arch"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 211,
+      "x": "=-1 * w / 2",
+      "y": "=h / 2",
+      "scaleX": 0.08,
+      "scaleY": "=h / 30",
+      "color1": "%labline",
+      "zLayer": "B1",
+      "zOrder": 5,
+      "groups": [
+        "$arch",
+        "$edges"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 1888,
+      "x": "=-1 * (w / 2 + 15)",
+      "y": "=h + 30",
+      "scale": 0.7,
+      "color1": "%labstrip",
+      "zLayer": "B1",
+      "groups": [
+        "$arch"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 211,
+      "x": "=1 * (w / 2 + 15)",
+      "y": "=h / 2",
+      "scaleX": 1,
+      "scaleY": "=h / 30",
+      "color1": "%labdark",
+      "zLayer": "B2",
+      "groups": [
+        "$arch"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 211,
+      "x": "=1 * w / 2",
+      "y": "=h / 2",
+      "scaleX": 0.08,
+      "scaleY": "=h / 30",
+      "color1": "%labline",
+      "zLayer": "B1",
+      "zOrder": 5,
+      "groups": [
+        "$arch",
+        "$edges"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 1888,
+      "x": "=1 * (w / 2 + 15)",
+      "y": "=h + 30",
+      "scale": 0.7,
+      "color1": "%labstrip",
+      "zLayer": "B1",
+      "groups": [
+        "$arch"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 211,
+      "x": 0,
+      "y": "=h + 15",
+      "scaleX": "=(w + 60) / 30",
+      "scaleY": 1,
+      "color1": "%labdark",
+      "zLayer": "B2",
+      "groups": [
+        "$arch"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 211,
+      "x": 0,
+      "y": "=h + 15",
+      "scaleX": "=(w + 30) / 30",
+      "scaleY": 0.12,
+      "color1": "%labstrip",
+      "zLayer": "B1",
+      "zOrder": 5,
+      "groups": [
+        "$arch",
+        "$edges"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 211,
+      "x": 0,
+      "y": 20,
+      "scaleX": "=w / 30",
+      "scaleY": 0.05,
+      "color1": "%labline",
+      "zLayer": "B1",
+      "groups": [
+        "$scan"
+      ],
+      "noTouch": true
+    },
+    {
+      "id": 1268,
+      "x": "=-w / 2 - 90",
+      "y": 15,
+      "fields": {
+        "target_group": "$up"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 901,
+      "x": 0,
+      "y": "=h + 90",
+      "groups": [
+        "$up"
+      ],
+      "fields": {
+        "target_group": "$scan",
+        "move_y": "=h - 40",
+        "duration": "=sweep",
+        "easing": 3
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1268,
+      "x": 30,
+      "y": "=h + 90",
+      "groups": [
+        "$up"
+      ],
+      "fields": {
+        "target_group": "$down",
+        "delay": "=sweep"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 901,
+      "x": 0,
+      "y": "=h + 120",
+      "groups": [
+        "$down"
+      ],
+      "fields": {
+        "target_group": "$scan",
+        "move_y": "=-(h - 40)",
+        "duration": "=sweep",
+        "easing": 3
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1268,
+      "x": 30,
+      "y": "=h + 120",
+      "groups": [
+        "$down"
+      ],
+      "fields": {
+        "target_group": "$up",
+        "delay": "=sweep"
+      }
+    },
+    {
+      "id": 1268,
+      "x": 0,
+      "y": 15,
+      "touchTriggered": true,
+      "fields": {
+        "target_group": "$pass"
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1006,
+      "x": 0,
+      "y": "=h + 150",
+      "groups": [
+        "$pass"
+      ],
+      "fields": {
+        "target_id": "$edges",
+        "target_type": 1,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "fade_in": 0,
+        "hold": 0.05,
+        "fade_out": 0.6
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1520,
+      "x": 30,
+      "y": "=h + 150",
+      "groups": [
+        "$pass"
+      ],
+      "fields": {
+        "strength": 0.6,
+        "interval": 0.02,
+        "duration": 0.2
+      }
+    },
+    {
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "id": 1817,
+      "x": 60,
+      "y": "=h + 150",
+      "groups": [
+        "$pass"
+      ],
+      "fields": {
+        "item_id": "@passes",
+        "count": 1
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -150,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 1.5
+      }
+    ],
+    "duration": 1.6,
+    "items": [
+      "@passes"
+    ],
+    "track": [
+      "$scan"
+    ],
+    "expect": {
+      "alive": true,
+      "reachX": 120,
+      "items": {
+        "@passes": 1
+      },
+      "moved": [
+        {
+          "group": "$scan",
+          "spanY": 60
+        }
+      ]
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachX>=22120",
+          "ok": true,
+          "got": 22303.32
+        },
+        {
+          "check": "item @neon_arch3.passes==1",
+          "ok": true,
+          "got": 1
+        },
+        {
+          "check": "moved group $neon_arch3.scan {\"spanY\":60}",
+          "ok": true,
+          "got": {
+            "dx": 0,
+            "dy": 49.64,
+            "span": {
+              "x": 0,
+              "y": 138.95999999999998
+            },
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

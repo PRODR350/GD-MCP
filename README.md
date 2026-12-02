@@ -61,6 +61,7 @@ See [docs/tools.md](docs/tools.md) for every tool, the coordinate conventions an
 * **Look**: `gd_status`, `gd_level` (info/settings/list/open/create), `gd_get_objects` (filters + stats), `gd_screenshot` (PNG returned to Claude), `gd_camera`, `gd_reference` (object ids, trigger fields, enums, colors, units).
 * **Build**: `gd_add_objects`, `gd_draw`, `gd_build_3d`, `gd_trigger_system`, `gd_colors`, `gd_level` set_settings, `gd_level_string` import.
 * **Change**: `gd_edit_objects`, `gd_transform_objects` (move/rotate/scale around pivots), `gd_delete_objects`, `gd_selection`, `gd_editor` (undo/redo/save/playtest).
+* **Test and reuse**: `gd_playtest` (scripted runs with pass/fail checks), `gd_mechanisms` (library of playtest-verified trigger systems in `mcp-server/library`, placed with parameters and wired together). Every tool also runs from the shell: `node mcp-server/dist/cli.js <tool> '<json>'`.
 * **Low level**: `gd_batch` (many bridge calls in one game frame), `gd_rpc`, `gd_free_ids`, `gd_level_string` export.
 
 ## Bridge protocol

@@ -1,0 +1,195 @@
+{
+  "name": "pingpong-platform",
+  "title": "Ping-pong moving platform",
+  "description": "A platform that slides back and forth forever: two spawn groups ($go, $back) each run a Move and re-spawn the other after the move time. An autostart Spawn sits at startDx (x-activated, or run at load when it is left of the start pos). Anchor = left end of the platform, ground top.",
+  "category": "motion",
+  "tags": [
+    "platform",
+    "loop",
+    "spawn",
+    "move"
+  ],
+  "params": {
+    "width": {
+      "default": 3,
+      "min": 1,
+      "max": 20,
+      "desc": "platform width in blocks"
+    },
+    "height": {
+      "default": 75,
+      "desc": "platform center y above the ground"
+    },
+    "dist": {
+      "default": 150,
+      "desc": "x travel (units)"
+    },
+    "rise": {
+      "default": 0,
+      "desc": "y travel (units)"
+    },
+    "duration": {
+      "default": 1.2,
+      "min": 0.1,
+      "max": 20,
+      "desc": "one-way time (s)"
+    },
+    "easing": {
+      "default": 1,
+      "min": 0,
+      "max": 18,
+      "desc": "move easing (1 EaseInOut)"
+    },
+    "startDx": {
+      "default": -600,
+      "desc": "x of the autostart Spawn relative to the anchor"
+    }
+  },
+  "ports": {
+    "start": {
+      "symbol": "$go",
+      "desc": "spawn to (re)start the loop"
+    },
+    "platform": {
+      "symbol": "$plat",
+      "desc": "the moving blocks"
+    }
+  },
+  "objects": [
+    {
+      "id": 1,
+      "x": "=15 + i * 30",
+      "y": "=height",
+      "groups": [
+        "$plat"
+      ],
+      "color1": "%rim",
+      "repeat": {
+        "var": "i",
+        "count": "width"
+      }
+    },
+    {
+      "id": 1268,
+      "x": "=startDx",
+      "y": 15,
+      "fields": {
+        "target_group": "$go"
+      }
+    },
+    {
+      "id": 901,
+      "x": 15,
+      "y": "=height + 75",
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "groups": [
+        "$go"
+      ],
+      "fields": {
+        "target_group": "$plat",
+        "move_x": "=dist",
+        "move_y": "=rise",
+        "duration": "=duration",
+        "easing": "=easing",
+        "easing_rate": 2
+      }
+    },
+    {
+      "id": 1268,
+      "x": 45,
+      "y": "=height + 75",
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "groups": [
+        "$go"
+      ],
+      "fields": {
+        "target_group": "$back",
+        "delay": "=duration"
+      }
+    },
+    {
+      "id": 901,
+      "x": 15,
+      "y": "=height + 105",
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "groups": [
+        "$back"
+      ],
+      "fields": {
+        "target_group": "$plat",
+        "move_x": "=-dist",
+        "move_y": "=-rise",
+        "duration": "=duration",
+        "easing": "=easing",
+        "easing_rate": 2
+      }
+    },
+    {
+      "id": 1268,
+      "x": 45,
+      "y": "=height + 105",
+      "spawnTriggered": true,
+      "multiTriggered": true,
+      "groups": [
+        "$back"
+      ],
+      "fields": {
+        "target_group": "$go",
+        "delay": "=duration"
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -200,
+      "dy": 15
+    },
+    "duration": 3,
+    "track": [
+      "$plat"
+    ],
+    "expect": {
+      "alive": true,
+      "moved": [
+        {
+          "group": "$plat",
+          "spanX": 120
+        }
+      ]
+    }
+  },
+  "source": "builtin",
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "moved group $pingpong_platform2.plat {\"spanX\":120}",
+          "ok": true,
+          "got": {
+            "dx": 68.88,
+            "dy": 0,
+            "span": {
+              "x": 130.72999999999956,
+              "y": 0
+            },
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

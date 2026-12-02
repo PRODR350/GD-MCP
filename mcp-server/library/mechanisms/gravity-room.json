@@ -1,0 +1,131 @@
+{
+  "source": "builtin",
+  "name": "gravity-room",
+  "title": "Gameplay rotation room",
+  "description": "Inside the room a Gameplay Rotation trigger turns gravity upward (the player falls to the ceiling and walks upside down), a Reverse trigger flips the direction for the return leg, and at the exit gravity is restored. Anchor = room start, ground top. Classic mode only: Gameplay Rotation and Reverse are ignored in platformer mode.",
+  "category": "physics",
+  "tags": [
+    "gameplay-rotation",
+    "gravity",
+    "reverse",
+    "room"
+  ],
+  "params": {
+    "length": {
+      "default": 450
+    },
+    "ceil": {
+      "default": 150,
+      "desc": "ceiling height (units)"
+    }
+  },
+  "objects": [
+    {
+      "id": 1,
+      "x": "=15 + i * 30",
+      "y": "=ceil + 15",
+      "color1": "%rim",
+      "repeat": {
+        "var": "i",
+        "count": "length / 30"
+      }
+    },
+    {
+      "id": 211,
+      "x": "=length / 2",
+      "y": "=ceil / 2",
+      "scaleX": "=length / 30",
+      "scaleY": "=ceil / 30",
+      "noTouch": true,
+      "zLayer": "B3",
+      "color1": "%fill"
+    },
+    {
+      "id": 2900,
+      "x": 30,
+      "y": 15,
+      "flipY": true,
+      "fields": {
+        "gravity_dir": 1,
+        "arrow_dir": 4
+      }
+    },
+    {
+      "id": 2900,
+      "x": "=length - 30",
+      "y": "=ceil - 15",
+      "fields": {
+        "gravity_dir": 2,
+        "arrow_dir": 4
+      }
+    },
+    {
+      "id": 1917,
+      "x": "=length + 60",
+      "y": 15
+    },
+    {
+      "id": 1917,
+      "x": "=length + 120",
+      "y": 15
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -30,
+      "dy": 15,
+      "platformer": false
+    },
+    "duration": 2,
+    "expect": {
+      "alive": true,
+      "stayBelowX": 540,
+      "ever": {
+        "upsideDown": true
+      },
+      "upsideDown": false,
+      "goingLeft": true
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "maxX<38040",
+          "ok": true,
+          "got": 38010.8
+        },
+        {
+          "check": "upsideDown=false",
+          "ok": true,
+          "got": false
+        },
+        {
+          "check": "goingLeft=true",
+          "ok": true,
+          "got": true
+        },
+        {
+          "check": "ever upsideDown=true",
+          "ok": true,
+          "got": "at t=0.21"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Gameplay Rotation (2900): the direction comes from the trigger OBJECT's rotation and flip; at playtest start GD recomputes keys 166/167 from them, so setting gravity_dir/arrow_dir alone does nothing (an unrotated trigger = normal play). Playtest-verified 2026-12-01: rotation 0 -> 166:2 167:4 (normal); flipY -> 166:1 167:4 (ground up, upside down); rotation 180 -> 166:1 167:3 (upside down + going left); rotation 90 -> 166:3 167:2 (sideways + going left); rotation -90 -> 166:4 167:1 (sideways + upside down). So 166 (gravity_dir) = GROUND direction and 167 (arrow_dir) = MOVE direction, 1 up 2 down 3 left 4 right: the editor labels are right. The fields here only mirror what GD derives.",
+    "While sideways (moving up/down), triggers fire when the player's y passes them instead of x.",
+    "Gameplay Rotation and Reverse are ignored in platformer mode; the test runs from a classic start (from.platformer false).",
+    "The test asserts the rotation from the player orientation samples: upside down inside the room (ever.upsideDown), gravity restored at the exit (final upsideDown false) and the Reverse (final goingLeft, player turns back before length+90). Needs a mod with orientation samples (sideways/goingLeft in play.script)."
+  ],
+  "verifiedScope": "rotation (upside down in the room, restored at the exit) + reverse"
+}

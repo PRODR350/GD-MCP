@@ -1,0 +1,259 @@
+[
+  {
+    "id": 1,
+    "topic": "collision",
+    "text": "Collision (1815) and Instant Collision (3609): with P1/P2 checked the player takes the place of Block A, so the collision block id goes in Block B (key 95). Block A + P1 never fires. Verified 2026-12-01.",
+    "tags": [
+      "collision",
+      "1815",
+      "3609",
+      "p1"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 2,
+    "topic": "gravity",
+    "text": "Gravity trigger (2066) with both P1 (138) and P2 (200) checked has no effect on player 1. Use P1 only. Verified.",
+    "tags": [
+      "gravity",
+      "2066"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 3,
+    "topic": "playtest",
+    "text": "Player-state triggers (gravity, etc.) left of a start pos are not applied in a start-pos playtest: the player is reset at spawn. Spawn/move loops left of it do run. Start mechanism tests before such triggers.",
+    "tags": [
+      "playtest",
+      "startpos"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 4,
+    "topic": "count",
+    "text": "Count (1611) and Instant Count (1811) with activate_group (56)=1 spawn the spawn-triggered triggers of the target group. Count listens from load; Instant Count checks once when touched (comparison 88: 0 ==, 1 >, 2 <).",
+    "tags": [
+      "count",
+      "1611",
+      "1811"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 5,
+    "topic": "items",
+    "text": "Item Edit (3619) formula: target [assign_op 480] (item1 [op_1 481] item2) [op_2 482] mod (479). Ops 0 =,1 +,2 -,3 *,4 /. score = coins*100: item_id_1 coins, typ_1 1, target_typ 1, assign 0, op_1 1, op_2 3, mod 100. Verified.",
+    "tags": [
+      "items",
+      "3619"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 6,
+    "topic": "items",
+    "text": "Item Compare (3620): side1 = item1 [op_1 480] mod_1 (479), side2 = item2 [op_2 481] mod_2 (483), compare_op 482 (0 ==, 1 >, 2 >=, 3 <, 4 <=, 5 !=). One-shot door: compare key == opened + 1, the open group sets opened. Verified.",
+    "tags": [
+      "items",
+      "3620",
+      "one-shot"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 7,
+    "topic": "collectibles",
+    "text": "Collectibles (1275 key, 1614 small coin...) only act when pickup_item (381) or toggle_trigger (382) is set; group_id alone does nothing. pickup_item adds 1 to item_id (80).",
+    "tags": [
+      "collectible",
+      "1275",
+      "1614"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 8,
+    "topic": "touch",
+    "text": "Touch-triggered triggers (key 11) placed at y 15 fire when a walking platformer player overlaps them; good for sensors in front of doors/walls.",
+    "tags": [
+      "touch",
+      "sensor"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 9,
+    "topic": "teleport",
+    "text": "Teleport trigger (3022) touch-triggered with target_group_id = a marker object sends the player to the marker center; works in platformer. Verified.",
+    "tags": [
+      "teleport",
+      "3022"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 10,
+    "topic": "time",
+    "text": "Time (3614) starts timer item_id when crossed; Time Event (3615) spawns target_id at target_time; Time Control (3617) start_stop=1 stops it; UI (3613) pins a group (counter label with time_counter 466) to the screen. Verified.",
+    "tags": [
+      "time",
+      "3614",
+      "3615",
+      "3617",
+      "3613"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 11,
+    "topic": "editor",
+    "text": "End trigger (3600) does not complete the level in an editor playtest; it works in real play.",
+    "tags": [
+      "end",
+      "3600"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 12,
+    "topic": "palette",
+    "text": "CLAUDO palette (bind with gd_free_ids bind after a restart): %rim 1, %glow 2 (blend), %hazard 3, %gold 4, %door 5, %gem 6, %mount1 7, %mount2 8, %star 9 (blend), %text 10, %fill 11, %cyanglow 12 (blend). Symbols are per MCP session: rebind before placing mechanisms or new channels get allocated.",
+    "tags": [
+      "palette",
+      "claudo",
+      "symbols"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 13,
+    "topic": "collision",
+    "text": "Instant Collision (3609) works when spawned by an Event trigger (3604, landing events 1-5) with block_b_id = the collision block and p1 checked: true_id runs when landing on the block. Touch-triggering it at the block position returned false. See jump-reactor.",
+    "tags": [
+      "3609",
+      "event",
+      "instant-collision"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 14,
+    "topic": "area",
+    "text": "Area Move (3006) / Edit Area Move (3011) move_angle (231) is clockwise from UP: 0 = up, 90 = right. center_special -1 makes the effect follow player 1. Area Rotate spins objects in place (verified 107 deg).",
+    "tags": [
+      "3006",
+      "3011",
+      "area",
+      "angle"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 15,
+    "topic": "fields",
+    "text": "Some triggers expose almost no named fields (Enter Move/Rotate/Scale/Fade/Tint 3017-3021, Edit Area Fade from_opacity): put raw keys in props, e.g. {344: enter channel, 218 move_dist, 231 angle, 222 length, 270 rotation, 233/235 scale, 286 from_opacity, 275 to_opacity, 260 color, 265 tint}. Target objects take enter_channel in props {343: n}.",
+    "tags": [
+      "props",
+      "enter",
+      "3017",
+      "3014"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 16,
+    "topic": "keyframe",
+    "text": "Keyframe path: Keyframe objects (3032) in a group G with anim_id G, order_index 1..n, duration per segment and close_loop on the last; a Keyframe Animation trigger (3033) target_group X, animation_group_id G moves X along the path. Respawn the 3033 every lap for an endless loop. Verified (keyframe-drone).",
+    "tags": [
+      "3032",
+      "3033",
+      "keyframe"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 17,
+    "topic": "time",
+    "text": "TimeWarp (1935) time_mod 0.5 halves the distance covered (219 units in 1.5 s instead of ~420). Restore with time_mod 1. Event trigger (3604) events 12 (jump) and 1-5 (landings) fire reliably in editor playtests.",
+    "tags": [
+      "1935",
+      "timewarp",
+      "3604"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 18,
+    "topic": "gameplay-rotation",
+    "text": "Gameplay Rotation (2900): the direction comes from the trigger object's rotation/flip; at playtest start GD recomputes keys 166/167 from them, so setting gravity_dir/arrow_dir alone does nothing (unrotated = normal). Playtest-verified: flipY = ground up (upside down), rotation 180 = upside down + left, 90 = sideways + left, -90 = sideways + upside down. 166 (gravity_dir) = ground direction, 167 (arrow_dir) = move direction, 1 up 2 down 3 left 4 right (labels are right; normal = 166:2, 167:4). While sideways, triggers fire on the player's y. 2900 and Reverse (1917) do nothing in platformer mode.",
+    "tags": [
+      "2900",
+      "1917",
+      "platformer"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 19,
+    "topic": "playtest",
+    "text": "A start pos cannot switch platformer mode (kA22 is ignored): gd_playtest from.platformer / template test.from.platformer flips the level setting for the run and restores it afterwards.",
+    "tags": [
+      "playtest",
+      "platformer",
+      "startpos"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 20,
+    "topic": "audio",
+    "text": "Song (1934) and SFX (3602) ids are library ids; they only play if downloaded (%LOCALAPPDATA%/GeometryDash/<id>.ogg for music, s<id>.ogg for SFX; e.g. 10000048 and s1024 on this PC). Use a song_channel > 0 to layer over the level song; Edit Song/Edit SFX target the channel / unique_id.",
+    "tags": [
+      "1934",
+      "3602",
+      "3603",
+      "3605",
+      "audio"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 21,
+    "topic": "toggle",
+    "text": "Toggle (1049) activate_group 0 turns a group off: invisible and no collision (a wall becomes passable). Touch trigger (1595) hold_mode 1 + toggle_on_off 1 = group visible only while jump is held. Animate (1585) plays an animation id on animated objects (918 Large Beast is a hazard).",
+    "tags": [
+      "1049",
+      "1595",
+      "1585"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 22,
+    "topic": "deco",
+    "text": "Blending colors (e.g. glow channels) are drawn in a separate batch UNDER the opaque objects of the same z layer, whatever the z order: put lit lines on a higher layer (B1) than their dark backing (B2). Large scaled deco is culled by its center, so chunk long strips (<= 300 units).",
+    "tags": [
+      "deco",
+      "blending",
+      "zLayer",
+      "culling"
+    ],
+    "date": "2026-12-01"
+  },
+  {
+    "id": 23,
+    "topic": "spike rows vs jump length (platformer)",
+    "text": "A platformer cube jump covers ~131 units. Three 30-unit spikes in a row (~90 units of hitbox + the 30-unit player) leave a ~11-unit / 0.03 s take-off window: measured, only one tap time of 4 passed. Keep rows to 2 spikes (window ~0.13 s) or add a jump pad. Sweep tap times with gd_playtest to measure a window before shipping.",
+    "tags": [
+      "design",
+      "spike",
+      "jump",
+      "platformer",
+      "difficulty"
+    ],
+    "date": "2026-12-01"
+  }
+]

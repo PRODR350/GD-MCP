@@ -1,0 +1,210 @@
+{
+  "source": "builtin",
+  "name": "drone-companion",
+  "title": "Drone companion (advanced follow)",
+  "description": "A glowing drone chases the player with Advanced Follow (inertia, max speed), a satellite orbits it with a plain Follow, and a beacon bobs with Follow Player Y. At 'retargetDx' the drone is re-targeted to the beacon (Re-Target Adv Follow) after Edit Adv Follow slows it. Anchor = drone spawn, ground top.",
+  "category": "companion",
+  "tags": [
+    "follow",
+    "advanced-follow",
+    "drone",
+    "companion",
+    "micro-interaction"
+  ],
+  "params": {
+    "speed": {
+      "default": 6,
+      "min": 0.5,
+      "max": 30,
+      "desc": "max speed (units/tick)"
+    },
+    "delay": {
+      "default": 0.15,
+      "desc": "follow delay (s)"
+    },
+    "height": {
+      "default": 90,
+      "desc": "drone start height"
+    },
+    "retargetDx": {
+      "default": 600,
+      "desc": "x where the drone switches to the beacon"
+    }
+  },
+  "ports": {
+    "drone": {
+      "symbol": "$drone"
+    },
+    "beacon": {
+      "symbol": "$beacon"
+    }
+  },
+  "objects": [
+    {
+      "id": 1888,
+      "x": 0,
+      "y": "=height",
+      "groups": [
+        "$drone"
+      ],
+      "color1": "%cyanglow",
+      "zLayer": "T2"
+    },
+    {
+      "id": 1887,
+      "x": 0,
+      "y": "=height + 30",
+      "groups": [
+        "$sat"
+      ],
+      "color1": "%glow",
+      "zLayer": "T2"
+    },
+    {
+      "id": 1886,
+      "x": "=retargetDx + 150",
+      "y": 150,
+      "groups": [
+        "$beacon"
+      ],
+      "color1": "%gold",
+      "zLayer": "T1"
+    },
+    {
+      "id": 3016,
+      "x": -60,
+      "y": 15,
+      "fields": {
+        "target_group": "$drone",
+        "follow_p1": 1,
+        "delay": "=delay",
+        "max_speed": "=speed",
+        "page_2_mode": 0
+      }
+    },
+    {
+      "id": 1347,
+      "x": -60,
+      "y": 45,
+      "fields": {
+        "target_group": "$sat",
+        "follow_group": "$drone",
+        "x_mod": 1,
+        "y_mod": 1,
+        "move_time": 999
+      }
+    },
+    {
+      "id": 1814,
+      "x": -60,
+      "y": 75,
+      "fields": {
+        "target_group": "$beacon",
+        "speed": 0.4,
+        "delay": 0.2,
+        "offset": 60,
+        "move_time": 999
+      }
+    },
+    {
+      "id": 3660,
+      "x": "=retargetDx - 30",
+      "y": 15,
+      "fields": {
+        "target_group": "$drone",
+        "speed": 2
+      }
+    },
+    {
+      "id": 3661,
+      "x": "=retargetDx",
+      "y": 15,
+      "fields": {
+        "target_group": "$drone",
+        "follow_group": "$beacon"
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": 0,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 2.5
+      }
+    ],
+    "duration": 2.5,
+    "track": [
+      "$drone",
+      "$sat"
+    ],
+    "expect": {
+      "alive": true,
+      "moved": [
+        {
+          "group": "$drone",
+          "spanX": 200
+        },
+        {
+          "group": "$sat",
+          "spanX": 200
+        }
+      ]
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "moved group $drone_companion2.drone {\"spanX\":200}",
+          "ok": true,
+          "got": {
+            "dx": 680.39,
+            "dy": -75,
+            "span": {
+              "x": 680.3899999999994,
+              "y": 75
+            },
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "check": "moved group $drone_companion2.sat {\"spanX\":200}",
+          "ok": true,
+          "got": {
+            "dx": 680.63,
+            "dy": -75,
+            "span": {
+              "x": 680.630000000001,
+              "y": 75
+            },
+            "rotation": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Advanced Follow (3016): mode 1 (page_2_mode 367 = 0, the default) follows with delay + max speed. Mode 2 (367 = 1) does not move without its steering params. Verified.",
+    "Follow (1347) copies the movement of follow_group, so a satellite keeps its offset to the drone.",
+    "Follow Player Y (1814) offset (92) = height above the player."
+  ]
+}

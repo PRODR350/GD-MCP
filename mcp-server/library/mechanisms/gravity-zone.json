@@ -1,0 +1,104 @@
+{
+  "name": "gravity-zone",
+  "title": "Low-gravity zone",
+  "description": "Entering the zone sets player gravity to 'gravity' (Gravity trigger, x-activated); leaving restores 1. The zone is tinted by a translucent backdrop. Anchor = zone start, ground top.",
+  "category": "physics",
+  "tags": [
+    "gravity",
+    "physics",
+    "zone",
+    "moon"
+  ],
+  "params": {
+    "length": {
+      "default": 450
+    },
+    "gravity": {
+      "default": 0.45,
+      "min": 0.05,
+      "max": 5
+    },
+    "height": {
+      "default": 8,
+      "desc": "backdrop height in blocks"
+    }
+  },
+  "objects": [
+    {
+      "id": 2066,
+      "x": 0,
+      "y": 15,
+      "fields": {
+        "gravity": "=gravity",
+        "p1": 1
+      }
+    },
+    {
+      "id": 2066,
+      "x": "=length",
+      "y": 15,
+      "fields": {
+        "gravity": 1,
+        "p1": 1
+      }
+    },
+    {
+      "id": 211,
+      "x": "=length / 2",
+      "y": "=height * 15",
+      "scaleX": "=length / 30",
+      "scaleY": "=height",
+      "noTouch": true,
+      "zLayer": "B3",
+      "zOrder": -5,
+      "color1": "%fill"
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -60,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 1.6
+      },
+      {
+        "at": 0.7,
+        "hold": "jump",
+        "for": 0.6
+      }
+    ],
+    "duration": 1.6,
+    "expect": {
+      "alive": true,
+      "reachY": 120
+    }
+  },
+  "source": "builtin",
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "reachY>=120",
+          "ok": true,
+          "got": 158.71
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Player triggers (Gravity...) left of the start pos are NOT applied in a start-pos playtest: the player is reset at spawn. Start tests before the zone.",
+    "Gravity trigger with BOTH P1 and P2 checked does not change player 1 (verified). Check P1 only, or use one trigger per player."
+  ]
+}

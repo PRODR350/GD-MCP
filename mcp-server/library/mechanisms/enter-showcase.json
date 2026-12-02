@@ -1,0 +1,307 @@
+{
+  "source": "builtin",
+  "name": "enter-showcase",
+  "title": "Enter effects showcase",
+  "description": "Columns that animate in as they scroll into view. The first half uses the legacy enter-effect triggers (fade bottom/top/left/right, small-to-big, big-to-small, chaotic, random, circle, up, down...) which apply to objects placed after them; the second half uses the 2.2 Enter Move/Rotate/Scale/Fade/Tint triggers on enter channels, then Enter Stop and the No Enter Effect trigger reset everything. Anchor = start, ground top.",
+  "category": "fx",
+  "tags": [
+    "enter-effect",
+    "legacy",
+    "deco"
+  ],
+  "params": {
+    "step": {
+      "default": 90
+    }
+  },
+  "objects": [
+    {
+      "id": 23,
+      "x": "=0 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=0 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 24,
+      "x": "=1 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=1 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 25,
+      "x": "=2 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=2 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 26,
+      "x": "=3 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=3 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 27,
+      "x": "=4 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=4 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 28,
+      "x": "=5 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=5 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 55,
+      "x": "=6 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=6 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 56,
+      "x": "=7 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=7 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 57,
+      "x": "=8 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=8 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 58,
+      "x": "=9 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=9 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 59,
+      "x": "=10 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 1888,
+      "x": "=10 * step",
+      "y": 150,
+      "color1": "%glow",
+      "noTouch": true
+    },
+    {
+      "id": 22,
+      "x": "=11 * step - 15",
+      "y": 15
+    },
+    {
+      "id": 3017,
+      "x": "=11 * step",
+      "y": "=15",
+      "props": {
+        "218": 90,
+        "222": 200,
+        "231": 270,
+        "344": 1
+      }
+    },
+    {
+      "id": 1888,
+      "x": "=12 * step",
+      "y": 150,
+      "color1": "%cyanglow",
+      "noTouch": true,
+      "props": {
+        "343": 1
+      }
+    },
+    {
+      "id": 3018,
+      "x": "=11 * step",
+      "y": "=45",
+      "props": {
+        "222": 200,
+        "270": 180,
+        "344": 2
+      }
+    },
+    {
+      "id": 1888,
+      "x": "=13 * step",
+      "y": 150,
+      "color1": "%cyanglow",
+      "noTouch": true,
+      "props": {
+        "343": 2
+      }
+    },
+    {
+      "id": 3019,
+      "x": "=11 * step",
+      "y": "=75",
+      "props": {
+        "222": 200,
+        "233": 0.1,
+        "235": 0.1,
+        "344": 3
+      }
+    },
+    {
+      "id": 1888,
+      "x": "=14 * step",
+      "y": 150,
+      "color1": "%cyanglow",
+      "noTouch": true,
+      "props": {
+        "343": 3
+      }
+    },
+    {
+      "id": 3020,
+      "x": "=11 * step",
+      "y": "=105",
+      "props": {
+        "222": 200,
+        "275": 1,
+        "286": 0,
+        "344": 4
+      }
+    },
+    {
+      "id": 1888,
+      "x": "=15 * step",
+      "y": 150,
+      "color1": "%cyanglow",
+      "noTouch": true,
+      "props": {
+        "343": 4
+      }
+    },
+    {
+      "id": 3021,
+      "x": "=11 * step",
+      "y": "=135",
+      "props": {
+        "222": 200,
+        "260": "%gold",
+        "265": 1,
+        "344": 5
+      }
+    },
+    {
+      "id": 1888,
+      "x": "=16 * step",
+      "y": 150,
+      "color1": "%cyanglow",
+      "noTouch": true,
+      "props": {
+        "343": 5
+      }
+    },
+    {
+      "id": 3023,
+      "x": "=17 * step",
+      "y": 15,
+      "props": {
+        "344": 1
+      }
+    },
+    {
+      "id": 1915,
+      "x": "=17 * step",
+      "y": 45
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -60,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 4
+      }
+    ],
+    "duration": 4,
+    "expect": {
+      "alive": true
+    }
+  },
+  "notes": [
+    "Legacy enter-effect triggers (22-28, 55-59) change the enter effect of objects placed after them along x; 1915 resets it. Enter Move/Rotate/Scale/Fade/Tint (3017-3021) apply to objects whose enter_channel (343) matches their target_enter_channel (344)."
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        }
+      ]
+    }
+  }
+}

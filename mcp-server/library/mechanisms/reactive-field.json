@@ -1,0 +1,263 @@
+{
+  "source": "builtin",
+  "name": "reactive-field",
+  "title": "Reactive particle field (area effects)",
+  "description": "A field of glow dots reacts to the player: Area Move pushes them up, Area Scale grows them, Area Fade lights them and Area Tint colors them as the player approaches (center = player 1). Area Rotate spins them. Past the middle an Edit Area Move doubles the push, and at the end Area Stop freezes the move effect. Anchor = field left edge, ground top.",
+  "category": "micro-interaction",
+  "tags": [
+    "area",
+    "area-move",
+    "area-scale",
+    "area-fade",
+    "area-tint",
+    "area-rotate",
+    "edit-area",
+    "area-stop",
+    "link-visible"
+  ],
+  "params": {
+    "cols": {
+      "default": 12,
+      "min": 1,
+      "max": 40
+    },
+    "rows": {
+      "default": 3,
+      "min": 1,
+      "max": 8
+    },
+    "gap": {
+      "default": 45
+    },
+    "y0": {
+      "default": 75
+    },
+    "radius": {
+      "default": 150
+    }
+  },
+  "let": {
+    "width": "cols * gap"
+  },
+  "ports": {
+    "field": {
+      "symbol": "$field"
+    }
+  },
+  "objects": [
+    {
+      "id": 1887,
+      "x": "=(i % cols) * gap",
+      "y": "=y0 + floor(i / cols) * gap",
+      "groups": [
+        "$field"
+      ],
+      "color1": "%glow",
+      "noTouch": true,
+      "repeat": {
+        "var": "i",
+        "count": "cols * rows"
+      }
+    },
+    {
+      "id": 3006,
+      "x": -60,
+      "y": 15,
+      "fields": {
+        "target_group": "$field",
+        "effect_id": "$fxmove",
+        "move_dist": 45,
+        "move_angle": 0,
+        "length": "=radius",
+        "offset": 0,
+        "center_special": -1,
+        "area_easing": 2,
+        "deadzone": 0
+      }
+    },
+    {
+      "id": 3008,
+      "x": -60,
+      "y": 45,
+      "fields": {
+        "target_group": "$field",
+        "effect_id": "$fxscale",
+        "area_scale_x": 1.8,
+        "area_scale_y": 1.8,
+        "length": "=radius",
+        "center_special": -1,
+        "area_easing": 2
+      }
+    },
+    {
+      "id": 3009,
+      "x": -60,
+      "y": 75,
+      "fields": {
+        "target_group": "$field",
+        "effect_id": "$fxfade",
+        "from_opacity": 0.25,
+        "to_opacity": 1,
+        "length": "=radius",
+        "center_special": -1
+      }
+    },
+    {
+      "id": 3010,
+      "x": -60,
+      "y": 105,
+      "fields": {
+        "target_group": "$field",
+        "effect_id": "$fxtint",
+        "color_channel": "%cyanglow",
+        "tint": 1,
+        "length": "=radius",
+        "center_special": -1
+      }
+    },
+    {
+      "id": 3007,
+      "x": -60,
+      "y": 135,
+      "fields": {
+        "target_group": "$field",
+        "effect_id": "$fxrot",
+        "area_rotation": 180,
+        "length": "=radius",
+        "center_special": -1
+      }
+    },
+    {
+      "id": 3662,
+      "x": -60,
+      "y": 165,
+      "fields": {
+        "group_id": "$field"
+      }
+    },
+    {
+      "id": 3011,
+      "x": "=width / 2",
+      "y": 15,
+      "fields": {
+        "group_effect_id": "$fxmove",
+        "move_dist": 90,
+        "move_angle": 0,
+        "length": "=radius",
+        "duration": 0.5
+      }
+    },
+    {
+      "id": 3012,
+      "x": "=width / 2",
+      "y": 45,
+      "fields": {
+        "group_effect_id": "$fxrot",
+        "area_rotation": 360,
+        "length": "=radius",
+        "duration": 0.5
+      }
+    },
+    {
+      "id": 3013,
+      "x": "=width / 2",
+      "y": 75,
+      "fields": {
+        "group_effect_id": "$fxscale",
+        "area_scale_x": 2.4,
+        "area_scale_y": 2.4,
+        "length": "=radius",
+        "duration": 0.5
+      }
+    },
+    {
+      "id": 3014,
+      "x": "=width / 2",
+      "y": 105,
+      "fields": {
+        "group_effect_id": "$fxfade",
+        "to_opacity": 1,
+        "length": "=radius",
+        "duration": 0.5
+      },
+      "props": {
+        "286": 0.1
+      }
+    },
+    {
+      "id": 3015,
+      "x": "=width / 2",
+      "y": 135,
+      "fields": {
+        "group_effect_id": "$fxtint",
+        "tint": 1,
+        "length": "=radius",
+        "duration": 0.5
+      }
+    },
+    {
+      "id": 3024,
+      "x": "=width + 30",
+      "y": 15,
+      "fields": {
+        "effect_id": "$fxmove"
+      }
+    }
+  ],
+  "test": {
+    "from": {
+      "dx": -90,
+      "dy": 15
+    },
+    "inputs": [
+      {
+        "at": 0,
+        "hold": "right",
+        "for": 2.2
+      }
+    ],
+    "duration": 2.2,
+    "track": [
+      "$field"
+    ],
+    "expect": {
+      "alive": true,
+      "moved": [
+        {
+          "group": "$field",
+          "spanY": 20
+        }
+      ]
+    }
+  },
+  "verified": {
+    "date": "2026-12-01",
+    "result": "pass",
+    "details": {
+      "pass": true,
+      "checks": [
+        {
+          "check": "alive=true",
+          "ok": true,
+          "got": "alive"
+        },
+        {
+          "check": "moved group $reactive_field4.field {\"spanY\":20}",
+          "ok": true,
+          "got": {
+            "dx": 0,
+            "dy": 0,
+            "span": {
+              "x": 0,
+              "y": 37.74
+            },
+            "rotation": [
+              0,
+              107.72
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

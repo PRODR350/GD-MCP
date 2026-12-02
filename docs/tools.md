@@ -81,9 +81,34 @@ Start: `x`/`y` of the trigger column, `startMode` `position` (player crosses x),
 | `gd_delete_objects` | Filter, or `all: true`. |
 | `gd_selection` | `get`, `set`, `add`, `clear`. |
 | `gd_editor` | `undo`/`redo` (`count`), `save` (`toDisk`), `playtest`, `stop`. |
-| `gd_free_ids` | Reserve ids, name symbols, list/forget symbols. |
+| `gd_free_ids` | Reserve ids, name symbols, list/forget symbols; `bind` attaches symbols to existing ids (`{"%rim": 1}`) to reuse a level's palette or groups in a new session. |
 | `gd_batch` | Several bridge calls executed in one game frame (`stopOnError`). |
 | `gd_rpc` | Any bridge method with raw params. |
+
+## Test and reuse
+
+### `gd_playtest` — scripted playtest
+Runs an editor playtest with timed inputs and reports what happened. `from {x, y, platformer?}` drops a temporary Start Pos there (removed afterwards; `platformer` flips the level mode for the run and restores it). `inputs[]`: `{at, hold: "right"|"left"|"jump", for}`, `{at, tap}`, `{at, press}` / `{at, release}` (`player2: true` for player 2). `duration` (≤ 45 s), `sample`, `items` (ids or `@symbols` sampled over time), `track` (groups whose objects are followed), `uids`, `stopOnDeath`, `detail: "samples"`. `expect` checks: `alive`, `reachX`, `stayBelowX`, `reachY`, `items {"@key": 1}` / `itemsAtLeast`, `moved [{group | uid, dx, dy, spanX, spanY}]`, `upsideDown` / `sideways` / `goingLeft` (final player 1 orientation) and `ever {upsideDown, sideways, goingLeft}` (held in at least one sample) → `expect.pass`.
+Each sample carries the player orientation: `upsideDown` (gravity flipped: gravity portal/trigger, gameplay rotation with the ground up), `sideways` (moving vertically: gameplay rotation move up/down) and `goingLeft` (Reverse, gameplay rotation move left). The summary's `final` includes them, `orientation` lists the changes over time (only when they change) and `detail: "samples"` adds them as 0/1 columns. A mod built before orientation sampling reports these checks as `not sampled`.
+A death shows as `reason: "stopped"` before `duration`. End triggers (3600, 1931) do not complete a level inside an editor playtest.
+
+### `gd_mechanisms` — library of tested systems
+Templates live in `mcp-server/library/mechanisms/<name>.json`, lessons in `mcp-server/library/knowledge.json`. Each template is a parameterized trigger system with its objects, ports and its own playtest:
+
+* `params` (`default/min/max/desc`), `let` (derived values), `ports` (symbols other mechanisms can wire to).
+* `objects[]`: `gd_add_objects` specs where numbers can be `"=expr"` and strings embed `{expr}`; `repeat {var, count}` and `if "expr"` per object. Functions: `abs min max floor ceil round sqrt sin cos tan atan2 pow`.
+* Local symbols (`$door`, `@keys`…) get fresh ids per instance; `bind {"$open": "$door1.open"}` wires them to another instance's port.
+* `test {from {dx, dy, platformer?}, inputs, duration, items, track, expect}`, relative to the anchor.
+
+Actions: `list` (by `tag`/`category`/`trigger`/`search`), `show`, `place {name, x, y, params, bind, instance, dryRun}`, `instances`, `remove {instance}`, `test {name | instance}` (records the verdict), `save {template}` or `save {name, capture: {filter, anchor}}`, `update {name, patch}`, `delete`, `coverage` (which GD triggers the library exercises), `notes {search}`, `note {topic, text, tags}`.
+Read `notes` before building with an unfamiliar trigger: they hold verified field quirks (raw keys, swapped labels, culling, layering).
+
+### Command line
+`node dist/cli.js <tool> '<json>'` calls any tool with the same handlers as the MCP server (`--list` prints them). Symbols and placed instances persist between calls in `GD_MCP_STATE` (default `<tmp>/gd-mcp-cli-state.json`).
+```
+node dist/cli.js gd_mechanisms '{"action":"place","name":"key-door","x":2400,"y":0}'
+node dist/cli.js gd_mechanisms '{"action":"test","instance":"key-door1"}'
+```
 
 ## Recipes
 
@@ -114,4 +139,4 @@ gd_build_3d { "color": "%gem", "camera": { "x": 1500, "y": 330, "pitch": 15 },
 
 ## Bridge methods
 
-`ping`, `status`, `level.info`, `level.list`, `level.settings.get`, `level.settings.set`, `level.string.get`, `editor.open`, `editor.undo`, `editor.redo`, `editor.save`, `editor.playtest`, `editor.screenshot`, `camera.get`, `camera.set`, `colors.get`, `colors.set`, `ids.free`, `catalog.list`, `object.info`, `objects.add`, `objects.get`, `objects.edit`, `objects.delete`, `objects.move`, `objects.rotate`, `objects.scale`, `objects.select`, `objects.stats`, `selection.get`.
+`ping`, `status`, `level.info`, `level.list`, `level.settings.get`, `level.settings.set`, `level.string.get`, `editor.open`, `editor.undo`, `editor.redo`, `editor.save`, `editor.playtest`, `editor.screenshot`, `camera.get`, `camera.set`, `colors.get`, `colors.set`, `ids.free`, `catalog.list`, `object.info`, `objects.add`, `objects.get`, `objects.edit`, `objects.delete`, `objects.move`, `objects.rotate`, `objects.scale`, `objects.select`, `objects.stats`, `selection.get`, `play.script`, `play.input`, `play.state`.
