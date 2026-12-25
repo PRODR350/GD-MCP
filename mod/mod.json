@@ -1,5 +1,5 @@
 {
-	"geode": "6.1.0",
+	"geode": "6.2.0",
 	"gd": {
 		"win": "2.2091",
 		"mac": "2.2091",
@@ -8,7 +8,7 @@
 	},
 	"id": "prodr.gd-mcp",
 	"name": "GD MCP Bridge",
-	"version": "v1.0.1",
+	"version": "v1.0.2",
 	"developer": "PRODR",
 	"description": "Lets Claude (or any MCP client) build levels live in the editor through a local JSON-RPC bridge.",
 	"tags": ["editor", "utility", "developer"],
