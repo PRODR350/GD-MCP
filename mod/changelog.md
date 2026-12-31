@@ -1,3 +1,6 @@
+# v1.0.5
+- Rebuilt for Geode v6.2.1 (GD win 2.2091, mac 2.2091, android 2.2091, ios 2.2091).
+
 # v1.0.2
 - Rebuilt for Geode v6.2.0 (GD win 2.2091, mac 2.2091, android 2.2091, ios 2.2091).
 
